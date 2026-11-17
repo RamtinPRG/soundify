@@ -1,14 +1,17 @@
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/presentation/login_screen.dart';
+import '../../features/auth/presentation/register_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 
 final appRouter = GoRouter(
+  initialLocation: '/login',
   routes: [
+    GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
     GoRoute(
-      path: '/',
-      builder: (context, state) {
-        return const HomeScreen();
-      },
+      path: '/register',
+      builder: (context, state) => const RegisterScreen(),
     ),
+    GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
   ],
 );

@@ -43,9 +43,9 @@
         </intent>
     </queries>
 
-    <code>
+    <!-- <code>
         <escape>
             <uses-permission android:name="android.permission.INTERNET" />
         </escape>
-    </code>
+    </code> -->
 </manifest>
