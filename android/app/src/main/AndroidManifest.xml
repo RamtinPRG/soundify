@@ -42,4 +42,10 @@
             <data android:mimeType="text/plain"/>
         </intent>
     </queries>
+
+    <code>
+        <escape>
+            <uses-permission android:name="android.permission.INTERNET" />
+        </escape>
+    </code>
 </manifest>
