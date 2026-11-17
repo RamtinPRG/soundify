@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 
 import 'api_exception.dart';
+import '../storage/token_storage.dart';
+import 'auth_interceptor.dart';
 
 Dio createDio() {
   final dio = Dio(
@@ -30,9 +32,24 @@ Dio createDio() {
 }
 
 class ApiClient {
-  ApiClient({Dio? dio}) : _dio = dio ?? createDio();
+  ApiClient({
+    Dio? dio,
+    TokenStorage? tokenStorage,
+    void Function()? onSessionExpired,
+  }) : _dio = dio ?? createDio() {
+    if (tokenStorage != null) {
+      _authInterceptor = AuthInterceptor(
+        _dio,
+        tokenStorage,
+        onSessionExpired ?? () {},
+      );
+
+      _dio.interceptors.insert(0, _authInterceptor!);
+    }
+  }
 
   final Dio _dio;
+  AuthInterceptor? _authInterceptor;
 
   Future<Response<dynamic>> get(
     String path, {
@@ -69,5 +86,8 @@ class ApiClient {
     }
   }
 
-  void close() => _dio.close();
+  void close() {
+    _authInterceptor?.dispose();
+    _dio.close();
+  }
 }

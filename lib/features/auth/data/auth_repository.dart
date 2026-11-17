@@ -61,10 +61,6 @@ class AuthRepository {
   }
 }
 
-final tokenStorageProvider = Provider<TokenStorage>((ref) {
-  return TokenStorage();
-});
-
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return AuthRepository(
     apiClient: ref.read(apiClientProvider),

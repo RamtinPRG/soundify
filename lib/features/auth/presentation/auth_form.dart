@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../data/auth_repository.dart';
+import '../../../core/auth/session_controller.dart';
 
 class AuthForm extends ConsumerStatefulWidget {
   const AuthForm({super.key, required this.isRegister});
@@ -93,7 +94,7 @@ class _AuthFormState extends ConsumerState<AuthForm> {
 
         if (!mounted) return;
 
-        context.go('/home');
+        ref.read(sessionControllerProvider).signedIn();
       }
     } on ApiException catch (error) {
       if (!mounted) return;
