@@ -23,7 +23,7 @@ class AuthInterceptor extends Interceptor {
   static const _retryKey = 'auth_retried';
 
   bool _isAuthEndpoint(String path) {
-    return path.startsWith('/auth/');
+    return path.startsWith('/auth/') && path != '/auth/logout';
   }
 
   @override
@@ -56,34 +56,31 @@ class AuthInterceptor extends Interceptor {
       throw StateError('No refresh token available');
     }
 
-    // IMPORTANT: This request/response format must be
-    // confirmed against the actual Soundify backend.
     final response = await _refreshDio.post<dynamic>(
       '/auth/token/refresh',
-      data: {'refresh_token': refreshToken},
+      data: {'refresh': refreshToken},
     );
 
     final body = response.data;
 
     if (body is! Map<String, dynamic>) {
-      throw const FormatException('Invalid refresh response structure');
+      throw const FormatException('Invalid refresh response');
     }
 
-    final accessToken = body['access_token'];
-    final rotatedRefreshToken = body['refresh_token'];
+    final accessToken = body['access'];
+    final newRefreshToken = body['refresh'];
 
-    if (accessToken is! String || accessToken.isEmpty) {
-      throw const FormatException('Missing access_token in refresh response');
+    if (accessToken is! String ||
+        accessToken.isEmpty ||
+        newRefreshToken is! String ||
+        newRefreshToken.isEmpty) {
+      throw const FormatException('Invalid token pair');
     }
 
-    if (rotatedRefreshToken is String && rotatedRefreshToken.isNotEmpty) {
-      await _tokens.saveTokens(
-        accessToken: accessToken,
-        refreshToken: rotatedRefreshToken,
-      );
-    } else {
-      await _tokens.saveAccessToken(accessToken);
-    }
+    await _tokens.saveTokens(
+      accessToken: accessToken,
+      refreshToken: newRefreshToken,
+    );
 
     return accessToken;
   }

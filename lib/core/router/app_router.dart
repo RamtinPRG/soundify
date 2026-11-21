@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../auth/session_controller.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
+import '../../features/auth/presentation/otp_verification_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import 'startup_screen.dart';
 
@@ -18,7 +19,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final location = state.matchedLocation;
 
       final isStartup = location == '/startup';
-      final isAuthPage = location == '/login' || location == '/register';
+      final isAuthPage =
+          location == '/login' ||
+          location == '/register' ||
+          location == '/verify-otp';
 
       if (session.status == SessionStatus.loading) {
         return isStartup ? null : '/startup';
@@ -46,6 +50,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const RegisterScreen(),
       ),
       GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
+
+      GoRoute(
+        path: '/verify-otp',
+        builder: (context, state) {
+          final email = state.uri.queryParameters['email'] ?? '';
+
+          return OtpVerificationScreen(email: email);
+        },
+      ),
     ],
   );
 

@@ -88,7 +88,12 @@ class _AuthFormState extends ConsumerState<AuthForm> {
           const SnackBar(content: Text('ثبت‌نام با موفقیت انجام شد')),
         );
 
-        context.go('/login');
+        context.go(
+          Uri(
+            path: '/verify-otp',
+            queryParameters: {'email': email},
+          ).toString(),
+        );
       } else {
         await auth.login(email: email, password: password);
 

@@ -5,6 +5,7 @@ import '../../../core/auth/session_controller.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/api_provider.dart';
+import '../../auth/data/auth_repository.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -41,14 +42,16 @@ class HomeScreen extends ConsumerWidget {
             tooltip: 'خروج از حساب',
             icon: const Icon(Icons.logout),
             onPressed: () async {
-              try {
-                await ref.read(sessionControllerProvider).logout();
-              } catch (_) {
-                if (!context.mounted) return;
+              final repository = ref.read(authRepositoryProvider);
+              final session = ref.read(sessionControllerProvider);
 
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('خروج از حساب انجام نشد')),
-                );
+              try {
+                await repository.logout();
+              } catch (_) {
+                // Still clear local credentials if the server
+                // is temporarily unreachable.
+              } finally {
+                await session.logout();
               }
             },
           ),

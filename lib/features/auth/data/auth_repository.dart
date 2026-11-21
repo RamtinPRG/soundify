@@ -21,7 +21,7 @@ class AuthRepository {
     String? displayName,
   }) async {
     await _api.post(
-      '/auth/register/',
+      '/auth/register',
       data: {
         'email': email,
         'username': username,
@@ -34,30 +34,59 @@ class AuthRepository {
 
   Future<void> login({required String email, required String password}) async {
     final response = await _api.post(
-      '/auth/login/',
+      '/auth/login',
       data: {'email': email, 'password': password},
     );
 
     final body = response.data;
 
     if (body is! Map<String, dynamic>) {
-      throw const FormatException('Expected a JSON object from login.');
+      throw const FormatException('Invalid login response');
     }
 
-    final accessToken = body['access_token'];
-    final refreshToken = body['refresh_token'];
+    final accessToken = body['access'];
+    final refreshToken = body['refresh'];
 
     if (accessToken is! String ||
         accessToken.isEmpty ||
         refreshToken is! String ||
         refreshToken.isEmpty) {
-      throw const FormatException('Expected access_token and refresh_token.');
+      throw const FormatException('Missing access or refresh token');
     }
 
     await _tokens.saveTokens(
       accessToken: accessToken,
       refreshToken: refreshToken,
     );
+  }
+
+  Future<void> logout() async {
+    final refreshToken = await _tokens.getRefreshToken();
+
+    await _api.post('/auth/logout', data: {'refresh': ?refreshToken});
+  }
+
+  Future<int> requestVerificationOtp({required String email}) async {
+    final response = await _api.post(
+      '/auth/otp/request',
+      data: {'email': email},
+    );
+
+    final body = response.data;
+
+    if (body is Map<String, dynamic>) {
+      final resendAfter = body['resend_after'];
+
+      if (resendAfter is num) {
+        return resendAfter.toInt();
+      }
+    }
+
+    return 60;
+  }
+
+  Future<void> verifyOtp({required String email, required String code}) async {
+    await _api.post('/auth/otp/verify', data: {'email': email, 'code': code});
   }
 }
 
