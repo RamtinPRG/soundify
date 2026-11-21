@@ -2,15 +2,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../auth/session_controller.dart';
+
+// Authentication
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/otp_verification_screen.dart';
 import '../../features/auth/presentation/forgot_password_screen.dart';
-import '../../features/home/presentation/home_screen.dart';
 import '../../features/auth/presentation/biometric_unlock_screen.dart';
-import '../../features/profile/presentation/security_settings_screen.dart';
-import '../../features/tracks/presentation/track_details_screen.dart';
+
+// Main pages
+import '../../features/home/presentation/home_screen.dart';
 import '../../features/search/presentation/search_screen.dart';
+import '../../features/library/presentation/library_screen.dart';
+
+// Other pages
+import '../../features/tracks/presentation/track_details_screen.dart';
+import '../../features/profile/presentation/security_settings_screen.dart';
+
+// Router widgets
+import 'main_shell_screen.dart';
 import 'startup_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -44,6 +54,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return isUnlock ? null : '/unlock';
       }
 
+      // Authenticated users go directly to Home
+      // when visiting authentication-only routes.
       if (isStartup || isUnlock || isAuthPage) {
         return '/home';
       }
@@ -52,16 +64,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     },
 
     routes: [
+      // Startup
       GoRoute(
         path: '/startup',
         builder: (context, state) => const StartupScreen(),
       ),
+
+      // Authentication routes
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+
       GoRoute(
         path: '/register',
         builder: (context, state) => const RegisterScreen(),
       ),
-      GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
 
       GoRoute(
         path: '/verify-otp',
@@ -80,9 +95,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       GoRoute(
         path: '/forgot-password',
-        builder: (context, state) {
-          return const ForgotPasswordScreen();
-        },
+        builder: (context, state) => const ForgotPasswordScreen(),
       ),
 
       GoRoute(
@@ -90,11 +103,45 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const BiometricUnlockScreen(),
       ),
 
-      GoRoute(
-        path: '/security',
-        builder: (context, state) => const SecuritySettingsScreen(),
+      // Main navigation tabs
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return MainShellScreen(navigationShell: navigationShell);
+        },
+        branches: [
+          // Home tab
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/home',
+                builder: (context, state) => const HomeScreen(),
+              ),
+            ],
+          ),
+
+          // Search tab
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/search',
+                builder: (context, state) => const SearchScreen(),
+              ),
+            ],
+          ),
+
+          // Library tab
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/library',
+                builder: (context, state) => const LibraryScreen(),
+              ),
+            ],
+          ),
+        ],
       ),
 
+      // Track details
       GoRoute(
         path: '/tracks/:id',
         builder: (context, state) {
@@ -104,9 +151,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
 
+      // Security settings
       GoRoute(
-        path: '/search',
-        builder: (context, state) => const SearchScreen(),
+        path: '/security',
+        builder: (context, state) => const SecuritySettingsScreen(),
       ),
     ],
   );

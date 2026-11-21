@@ -1,0 +1,58 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:soundify/app.dart';
+import 'package:soundify/core/storage/token_storage.dart';
+import 'package:soundify/features/tracks/data/models/paginated_tracks.dart';
+import 'package:soundify/features/tracks/providers/tracks_providers.dart';
+
+class FakeTokenStorage extends TokenStorage {
+  @override
+  Future<String?> getAccessToken() async => 'test-token';
+
+  @override
+  Future<bool> isBiometricEnabled() async => false;
+}
+
+void main() {
+  testWidgets('Switches between Home and Library tabs', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(FakeTokenStorage()),
+          latestTracksProvider.overrideWith(
+            (ref) async => const PaginatedTracks(results: []),
+          ),
+          featuredTracksProvider.overrideWith(
+            (ref) async => const PaginatedTracks(results: []),
+          ),
+        ],
+        child: const SoundifyApp(),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    final navBar = find.byType(NavigationBar);
+
+    expect(navBar, findsOneWidget);
+    expect(tester.widget<NavigationBar>(navBar).selectedIndex, 0);
+
+    expect(find.text('موسیقی برای هر لحظه'), findsOneWidget);
+
+    // Switch to Library.
+    await tester.tap(find.text('کتابخانه').last);
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<NavigationBar>(navBar).selectedIndex, 2);
+
+    expect(find.text('کتابخانه موسیقی شما'), findsOneWidget);
+
+    // Return to Home.
+    await tester.tap(find.text('خانه'));
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<NavigationBar>(navBar).selectedIndex, 0);
+  });
+}

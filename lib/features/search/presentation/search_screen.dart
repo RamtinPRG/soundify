@@ -27,8 +27,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   int _page = 1;
   TrackOrdering _ordering = TrackOrdering.newest;
 
-  static const _pageSize = 20;
-
   void _applyQuery(String text) {
     final query = text.trim();
 
