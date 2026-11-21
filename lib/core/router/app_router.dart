@@ -9,6 +9,7 @@ import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/auth/presentation/biometric_unlock_screen.dart';
 import '../../features/profile/presentation/security_settings_screen.dart';
+import '../../features/tracks/presentation/track_details_screen.dart';
 import 'startup_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -91,6 +92,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/security',
         builder: (context, state) => const SecuritySettingsScreen(),
+      ),
+
+      GoRoute(
+        path: '/tracks/:id',
+        builder: (context, state) {
+          final id = state.pathParameters['id']!;
+
+          return TrackDetailsScreen(id: id);
+        },
       ),
     ],
   );

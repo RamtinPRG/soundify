@@ -1,0 +1,132 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../data/models/track.dart';
+import '../providers/tracks_providers.dart';
+import 'track_formatters.dart';
+import 'widgets/track_artwork.dart';
+
+class TrackDetailsScreen extends ConsumerWidget {
+  const TrackDetailsScreen({super.key, required this.id});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final details = ref.watch(trackDetailsProvider(id));
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('جزئیات آهنگ')),
+      body: details.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stackTrace) => Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.cloud_off_outlined, size: 48),
+              const SizedBox(height: 16),
+              const Text('اطلاعات آهنگ دریافت نشد'),
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: () {
+                  ref.invalidate(trackDetailsProvider(id));
+                },
+                icon: const Icon(Icons.refresh),
+                label: const Text('تلاش مجدد'),
+              ),
+            ],
+          ),
+        ),
+        data: (track) => _TrackDetailsContent(track: track),
+      ),
+    );
+  }
+}
+
+class _TrackDetailsContent extends StatelessWidget {
+  const _TrackDetailsContent({required this.track});
+
+  final Track track;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 520),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: TrackArtwork(track: track, size: 252, borderRadius: 20),
+              ),
+
+              const SizedBox(height: 32),
+
+              Text(
+                track.title ?? 'بدون عنوان',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+
+              const SizedBox(height: 8),
+
+              Text(
+                track.artist ?? 'هنرمند نامشخص',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+
+              const SizedBox(height: 32),
+
+              const Divider(),
+
+              _DetailRow(
+                icon: Icons.album_outlined,
+                label: 'آلبوم',
+                value: track.album ?? 'نامشخص',
+              ),
+
+              _DetailRow(
+                icon: Icons.timer_outlined,
+                label: 'مدت زمان',
+                value: formatTrackDuration(track.durationSeconds),
+              ),
+
+              const Divider(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DetailRow extends StatelessWidget {
+  const _DetailRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        children: [
+          Icon(icon),
+          const SizedBox(width: 12),
+          Text(label),
+          const SizedBox(width: 16),
+          Expanded(child: Text(value, textAlign: TextAlign.end)),
+        ],
+      ),
+    );
+  }
+}
