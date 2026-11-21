@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/auth/session_controller.dart';
+import '../../../core/security/device_security_service.dart';
 
 class SecuritySettingsScreen extends ConsumerStatefulWidget {
   const SecuritySettingsScreen({super.key});
@@ -33,7 +34,6 @@ class _SecuritySettingsScreenState
             : 'بیومتریک در دسترس نیست یا تأیید نشد';
       } else {
         await session.disableBiometrics();
-
         message = 'ورود بیومتریک غیرفعال شد';
       }
     } catch (_) {
@@ -48,9 +48,74 @@ class _SecuritySettingsScreenState
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Widget _buildStatusTile({
+    required String title,
+    required bool? detected,
+    required String detectedMessage,
+    required String normalMessage,
+  }) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    final IconData icon;
+    final String message;
+    final Color color;
+
+    if (detected == null) {
+      icon = Icons.help_outline;
+      message = 'وضعیت نامشخص';
+      color = colorScheme.onSurfaceVariant;
+    } else if (detected) {
+      icon = Icons.warning_amber_rounded;
+      message = detectedMessage;
+      color = colorScheme.error;
+    } else {
+      icon = Icons.check_circle_outline;
+      message = normalMessage;
+      color = colorScheme.primary;
+    }
+
+    return ListTile(
+      leading: Icon(icon, color: color),
+      title: Text(title),
+      subtitle: Text(message),
+    );
+  }
+
+  Widget _buildSecurityReport(AsyncValue<DeviceSecurityReport> report) {
+    return report.when(
+      loading: () => const Padding(
+        padding: EdgeInsets.all(24),
+        child: Center(child: CircularProgressIndicator()),
+      ),
+      error: (error, stackTrace) => const ListTile(
+        leading: Icon(Icons.error_outline),
+        title: Text('خطا در بررسی امنیت دستگاه'),
+        subtitle: Text('لطفاً دوباره تلاش کنید.'),
+      ),
+      data: (result) => Column(
+        children: [
+          _buildStatusTile(
+            title: 'دسترسی روت',
+            detected: result.rootDetected,
+            detectedMessage: 'نشانه‌هایی از دسترسی روت شناسایی شد',
+            normalMessage: 'نشانه‌ای از دسترسی روت شناسایی نشد',
+          ),
+
+          _buildStatusTile(
+            title: 'اجرای برنامه در شبیه‌ساز',
+            detected: result.emulatorDetected,
+            detectedMessage: 'احتمالاً برنامه در شبیه‌ساز اجرا می‌شود',
+            normalMessage: 'دستگاه فیزیکی تشخیص داده شد',
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final session = ref.read(sessionControllerProvider);
+    final securityReport = ref.watch(deviceSecurityReportProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('تنظیمات امنیتی')),
@@ -59,30 +124,46 @@ class _SecuritySettingsScreenState
         builder: (context, child) {
           return ListView(
             children: [
+              // Biometric authentication
               SwitchListTile(
                 secondary: const Icon(Icons.fingerprint),
                 title: const Text('ورود بیومتریک'),
-                subtitle: const Text(
-                  'استفاده از اثر انگشت یا تشخیص چهره '
-                  'برای باز کردن برنامه',
-                ),
+                subtitle: const Text('استفاده از اثر انگشت یا تشخیص چهره'),
                 value: session.biometricsEnabled,
-                onChanged: _busy
-                    ? null
-                    : (enabled) {
-                        _toggleBiometrics(enabled);
-                      },
+                onChanged: _busy ? null : _toggleBiometrics,
               ),
 
               const Divider(),
 
+              // Device security heading
+              ListTile(
+                title: const Text(
+                  'وضعیت امنیت دستگاه',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                subtitle: const Text('بررسی دسترسی روت و شبیه‌ساز اندروید'),
+                trailing: IconButton(
+                  tooltip: 'بررسی مجدد',
+                  icon: const Icon(Icons.refresh),
+                  onPressed: () {
+                    ref.invalidate(deviceSecurityReportProvider);
+                  },
+                ),
+              ),
+
+              // Security results
+              _buildSecurityReport(securityReport),
+
+              const Divider(),
+
+              // Informational note
               const Padding(
                 padding: EdgeInsets.all(16),
                 child: Text(
-                  'برای فعال‌سازی، باید یک بار '
-                  'هویت خود را با حسگر دستگاه تأیید کنید. '
-                  'بعد از فعال‌سازی، هنگام اجرای مجدد '
-                  'Soundify از شما تأیید بیومتریک خواسته می‌شود.',
+                  'نتایج این بررسی قطعی نیستند و صرفاً '
+                  'برای آگاهی از وضعیت دستگاه نمایش '
+                  'داده می‌شوند. شناسایی نشدن روت به '
+                  'معنای تضمین امنیت کامل دستگاه نیست.',
                 ),
               ),
             ],
