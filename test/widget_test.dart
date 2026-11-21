@@ -1,8 +1,11 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import 'package:soundify/app.dart';
 import 'package:soundify/core/storage/token_storage.dart';
+import 'package:soundify/features/tracks/data/models/track.dart';
+import 'package:soundify/features/tracks/data/models/paginated_tracks.dart';
+import 'package:soundify/features/tracks/providers/tracks_providers.dart';
 
 class FakeTokenStorage extends TokenStorage {
   FakeTokenStorage(this.accessToken);
@@ -10,10 +13,14 @@ class FakeTokenStorage extends TokenStorage {
   final String? accessToken;
 
   @override
-  Future<String?> getAccessToken() async => accessToken;
+  Future<String?> getAccessToken() async {
+    return accessToken;
+  }
 
   @override
-  Future<bool> isBiometricEnabled() async => false;
+  Future<bool> isBiometricEnabled() async {
+    return false;
+  }
 }
 
 void main() {
@@ -36,8 +43,36 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          // Simulate an authenticated user
           tokenStorageProvider.overrideWithValue(
             FakeTokenStorage('test-token'),
+          ),
+
+          // Mock featured tracks
+          featuredTracksProvider.overrideWith(
+            (ref) async => const PaginatedTracks(
+              results: [
+                Track(
+                  id: 'featured-1',
+                  title: 'Featured Song',
+                  artist: 'Artist A',
+                ),
+              ],
+            ),
+          ),
+
+          // Mock recently added tracks
+          latestTracksProvider.overrideWith(
+            (ref) async => const PaginatedTracks(
+              results: [
+                Track(
+                  id: 'recent-1',
+                  title: 'Recent Song',
+                  artist: 'Artist B',
+                  durationSeconds: 245,
+                ),
+              ],
+            ),
           ),
         ],
         child: const SoundifyApp(),
@@ -46,6 +81,12 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.text('به Soundify خوش آمدید!'), findsOneWidget);
+    // Verify navigation to the new Home screen
+    expect(find.text('موسیقی برای هر لحظه'), findsOneWidget);
+
+    // Verify the catalog sections
+    expect(find.text('آهنگ‌های منتخب'), findsOneWidget);
+
+    expect(find.text('Featured Song'), findsOneWidget);
   });
 }
