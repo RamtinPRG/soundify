@@ -52,7 +52,7 @@ class _BiometricUnlockScreenState extends ConsumerState<BiometricUnlockScreen> {
     setState(() => _loading = true);
 
     try {
-      await ref.read(sessionControllerProvider).logout();
+      await ref.read(sessionControllerProvider).usePasswordInstead();
     } catch (_) {
       if (mounted) {
         setState(() {

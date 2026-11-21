@@ -99,7 +99,7 @@ class _AuthFormState extends ConsumerState<AuthForm> {
 
         if (!mounted) return;
 
-        ref.read(sessionControllerProvider).signedIn();
+        await ref.read(sessionControllerProvider).signedIn();
       }
     } on ApiException catch (error) {
       if (!mounted) return;

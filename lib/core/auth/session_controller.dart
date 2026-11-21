@@ -55,7 +55,9 @@ class SessionController extends ChangeNotifier {
     }
   }
 
-  void signedIn() {
+  Future<void> signedIn() async {
+    _biometricsEnabled = await _storage.isBiometricEnabled();
+
     _updateStatus(SessionStatus.authenticated);
   }
 
@@ -113,6 +115,13 @@ class SessionController extends ChangeNotifier {
 
   void sessionExpired() {
     _biometricsEnabled = false;
+    _updateStatus(SessionStatus.unauthenticated);
+  }
+
+  Future<void> usePasswordInstead() async {
+    await _storage.clearSessionTokens();
+
+    // Preserve the biometric preference.
     _updateStatus(SessionStatus.unauthenticated);
   }
 }

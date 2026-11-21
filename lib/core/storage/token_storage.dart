@@ -39,9 +39,13 @@ class TokenStorage {
     return _storage.read(key: _refreshTokenKey);
   }
 
-  Future<void> clearTokens() async {
+  Future<void> clearSessionTokens() async {
     await _storage.delete(key: _accessTokenKey);
     await _storage.delete(key: _refreshTokenKey);
+  }
+
+  Future<void> clearTokens() async {
+    await clearSessionTokens();
     await _storage.delete(key: _biometricKey);
   }
 
