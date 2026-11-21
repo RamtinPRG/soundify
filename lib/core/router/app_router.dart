@@ -5,6 +5,7 @@ import '../auth/session_controller.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/otp_verification_screen.dart';
+import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import 'startup_screen.dart';
 
@@ -22,7 +23,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final isAuthPage =
           location == '/login' ||
           location == '/register' ||
-          location == '/verify-otp';
+          location == '/verify-otp' ||
+          location == '/forgot-password';
 
       if (session.status == SessionStatus.loading) {
         return isStartup ? null : '/startup';
@@ -63,6 +65,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             email: email,
             initialCodeSent: initialCodeSent,
           );
+        },
+      ),
+
+      GoRoute(
+        path: '/forgot-password',
+        builder: (context, state) {
+          return const ForgotPasswordScreen();
         },
       ),
     ],

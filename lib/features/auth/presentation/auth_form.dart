@@ -338,6 +338,18 @@ class _AuthFormState extends ConsumerState<AuthForm> {
                     const SizedBox(height: 8),
 
                     TextButton.icon(
+                      onPressed: _loading
+                          ? null
+                          : () => context.go('/forgot-password'),
+                      icon: const Icon(Icons.lock_reset),
+                      label: const Text('رمز عبورم را فراموش کرده‌ام'),
+                    ),
+                  ],
+
+                  if (!isRegister) ...[
+                    const SizedBox(height: 8),
+
+                    TextButton.icon(
                       onPressed: _loading ? null : _openVerification,
                       icon: const Icon(Icons.mark_email_unread_outlined),
                       label: const Text('حسابم تأیید نشده / ارسال مجدد کد'),

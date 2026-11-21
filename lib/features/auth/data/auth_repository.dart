@@ -88,6 +88,36 @@ class AuthRepository {
   Future<void> verifyOtp({required String email, required String code}) async {
     await _api.post('/auth/otp/verify', data: {'email': email, 'code': code});
   }
+
+  Future<int> requestPasswordReset({required String email}) async {
+    final response = await _api.post(
+      '/auth/password/reset/request',
+      data: {'email': email},
+    );
+
+    final body = response.data;
+
+    if (body is Map<String, dynamic>) {
+      final resendAfter = body['resend_after'];
+
+      if (resendAfter is int && resendAfter >= 0) {
+        return resendAfter;
+      }
+    }
+
+    return 60;
+  }
+
+  Future<void> confirmPasswordReset({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    await _api.post(
+      '/auth/password/reset/confirm',
+      data: {'email': email, 'code': code, 'new_password': newPassword},
+    );
+  }
 }
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
