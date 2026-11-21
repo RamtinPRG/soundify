@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/session_controller.dart';
 import '../../../core/network/api_client.dart';
@@ -38,6 +39,12 @@ class HomeScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Soundify'),
         actions: [
+          IconButton(
+            tooltip: 'تنظیمات امنیتی',
+            icon: const Icon(Icons.security),
+            onPressed: () => context.push('/security'),
+          ),
+
           IconButton(
             tooltip: 'خروج از حساب',
             icon: const Icon(Icons.logout),

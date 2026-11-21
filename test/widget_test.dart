@@ -11,6 +11,9 @@ class FakeTokenStorage extends TokenStorage {
 
   @override
   Future<String?> getAccessToken() async => accessToken;
+
+  @override
+  Future<bool> isBiometricEnabled() async => false;
 }
 
 void main() {

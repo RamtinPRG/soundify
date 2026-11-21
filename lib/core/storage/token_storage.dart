@@ -10,6 +10,18 @@ class TokenStorage {
   static const _accessTokenKey = 'access_token';
   static const _refreshTokenKey = 'refresh_token';
 
+  static const _biometricKey = 'biometric_enabled';
+
+  Future<bool> isBiometricEnabled() async {
+    final value = await _storage.read(key: _biometricKey);
+
+    return value == 'true';
+  }
+
+  Future<void> setBiometricEnabled(bool enabled) async {
+    await _storage.write(key: _biometricKey, value: enabled.toString());
+  }
+
   Future<void> saveTokens({
     required String accessToken,
     required String refreshToken,
@@ -30,6 +42,7 @@ class TokenStorage {
   Future<void> clearTokens() async {
     await _storage.delete(key: _accessTokenKey);
     await _storage.delete(key: _refreshTokenKey);
+    await _storage.delete(key: _biometricKey);
   }
 
   Future<void> saveAccessToken(String accessToken) {

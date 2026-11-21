@@ -7,6 +7,8 @@ import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/otp_verification_screen.dart';
 import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/auth/presentation/biometric_unlock_screen.dart';
+import '../../features/profile/presentation/security_settings_screen.dart';
 import 'startup_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -20,6 +22,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final location = state.matchedLocation;
 
       final isStartup = location == '/startup';
+      final isUnlock = location == '/unlock';
+
       final isAuthPage =
           location == '/login' ||
           location == '/register' ||
@@ -34,7 +38,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return isAuthPage ? null : '/login';
       }
 
-      if (isStartup || isAuthPage) {
+      if (session.status == SessionStatus.locked) {
+        return isUnlock ? null : '/unlock';
+      }
+
+      if (isStartup || isUnlock || isAuthPage) {
         return '/home';
       }
 
@@ -73,6 +81,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) {
           return const ForgotPasswordScreen();
         },
+      ),
+
+      GoRoute(
+        path: '/unlock',
+        builder: (context, state) => const BiometricUnlockScreen(),
+      ),
+
+      GoRoute(
+        path: '/security',
+        builder: (context, state) => const SecuritySettingsScreen(),
       ),
     ],
   );
