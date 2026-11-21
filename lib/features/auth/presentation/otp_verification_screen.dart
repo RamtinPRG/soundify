@@ -9,9 +9,14 @@ import '../../../core/network/api_exception.dart';
 import '../data/auth_repository.dart';
 
 class OtpVerificationScreen extends ConsumerStatefulWidget {
-  const OtpVerificationScreen({super.key, required this.email});
+  const OtpVerificationScreen({
+    super.key,
+    required this.email,
+    this.initialCodeSent = false,
+  });
 
   final String email;
+  final bool initialCodeSent;
 
   @override
   ConsumerState<OtpVerificationScreen> createState() =>
@@ -23,7 +28,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
   final _codeController = TextEditingController();
 
   Timer? _timer;
-  int _secondsRemaining = 60;
+  int _secondsRemaining = 0;
 
   bool _loading = false;
   String? _error;
@@ -31,7 +36,10 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
   @override
   void initState() {
     super.initState();
-    _startCountdown(60);
+
+    if (widget.initialCodeSent) {
+      _startCountdown(60);
+    }
   }
 
   void _startCountdown(int seconds) {
@@ -181,7 +189,9 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                   const SizedBox(height: 12),
 
                   Text(
-                    'کد ۶ رقمی ارسال‌شده به ایمیل زیر را وارد کنید:',
+                    widget.initialCodeSent
+                        ? 'کد ۶ رقمی ارسال‌شده به ایمیل خود را وارد کنید.'
+                        : 'برای دریافت کد تأیید ایمیل، دکمه ارسال کد را بزنید.',
                     textAlign: TextAlign.center,
                   ),
 
@@ -243,10 +253,13 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                     onPressed: _loading || _secondsRemaining > 0
                         ? null
                         : _resend,
+
                     child: Text(
                       _secondsRemaining > 0
                           ? 'ارسال مجدد تا $_secondsRemaining ثانیه'
-                          : 'ارسال مجدد کد',
+                          : widget.initialCodeSent
+                          ? 'ارسال مجدد کد'
+                          : 'دریافت کد تأیید',
                     ),
                   ),
 

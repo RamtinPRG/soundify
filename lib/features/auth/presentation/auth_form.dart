@@ -91,7 +91,7 @@ class _AuthFormState extends ConsumerState<AuthForm> {
         context.go(
           Uri(
             path: '/verify-otp',
-            queryParameters: {'email': email},
+            queryParameters: {'email': email, 'initial_sent': '1'},
           ).toString(),
         );
       } else {
@@ -126,6 +126,23 @@ class _AuthFormState extends ConsumerState<AuthForm> {
         });
       }
     }
+  }
+
+  void _openVerification() {
+    final email = _emailController.text.trim();
+
+    final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+    if (!emailRegex.hasMatch(email)) {
+      setState(() {
+        _error = 'ابتدا ایمیل معتبر خود را وارد کنید';
+      });
+      return;
+    }
+
+    context.go(
+      Uri(path: '/verify-otp', queryParameters: {'email': email}).toString(),
+    );
   }
 
   @override
@@ -316,6 +333,16 @@ class _AuthFormState extends ConsumerState<AuthForm> {
                           : 'حساب ندارید؟ ثبت‌نام',
                     ),
                   ),
+
+                  if (!isRegister) ...[
+                    const SizedBox(height: 8),
+
+                    TextButton.icon(
+                      onPressed: _loading ? null : _openVerification,
+                      icon: const Icon(Icons.mark_email_unread_outlined),
+                      label: const Text('حسابم تأیید نشده / ارسال مجدد کد'),
+                    ),
+                  ],
                 ],
               ),
             ),

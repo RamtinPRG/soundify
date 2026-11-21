@@ -56,7 +56,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) {
           final email = state.uri.queryParameters['email'] ?? '';
 
-          return OtpVerificationScreen(email: email);
+          final initialCodeSent =
+              state.uri.queryParameters['initial_sent'] == '1';
+
+          return OtpVerificationScreen(
+            email: email,
+            initialCodeSent: initialCodeSent,
+          );
         },
       ),
     ],
