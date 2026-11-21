@@ -60,6 +60,12 @@ class HomeScreen extends ConsumerWidget {
         title: const Text('Soundify'),
         actions: [
           IconButton(
+            tooltip: 'جستجوی موسیقی',
+            icon: const Icon(Icons.search),
+            onPressed: () => context.push('/search'),
+          ),
+
+          IconButton(
             tooltip: 'تنظیمات امنیتی',
             icon: const Icon(Icons.security),
             onPressed: () => context.push('/security'),

@@ -10,6 +10,7 @@ import '../../features/home/presentation/home_screen.dart';
 import '../../features/auth/presentation/biometric_unlock_screen.dart';
 import '../../features/profile/presentation/security_settings_screen.dart';
 import '../../features/tracks/presentation/track_details_screen.dart';
+import '../../features/search/presentation/search_screen.dart';
 import 'startup_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -101,6 +102,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
           return TrackDetailsScreen(id: id);
         },
+      ),
+
+      GoRoute(
+        path: '/search',
+        builder: (context, state) => const SearchScreen(),
       ),
     ],
   );
