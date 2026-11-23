@@ -6,6 +6,7 @@ import '../providers/playlists_providers.dart';
 import '../../tracks/presentation/track_formatters.dart';
 import '../../tracks/presentation/widgets/track_artwork.dart';
 import 'widgets/playlist_management_actions.dart';
+import 'widgets/remove_from_playlist_button.dart';
 
 class PlaylistDetailsScreen extends ConsumerWidget {
   const PlaylistDetailsScreen({super.key, required this.playlistId});
@@ -117,12 +118,26 @@ class PlaylistDetailsScreen extends ConsumerWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  trailing: Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: Text(
-                      formatTrackDuration(item.track.durationSeconds),
-                    ),
+
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Text(
+                          formatTrackDuration(item.track.durationSeconds),
+                        ),
+                      ),
+
+                      const SizedBox(width: 4),
+
+                      RemoveFromPlaylistButton(
+                        playlistId: playlistId,
+                        trackId: item.track.id,
+                      ),
+                    ],
                   ),
+
                   onTap: () {
                     context.push(
                       '/tracks/${Uri.encodeComponent(item.track.id)}',
