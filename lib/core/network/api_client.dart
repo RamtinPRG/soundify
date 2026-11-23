@@ -86,6 +86,18 @@ class ApiClient {
     }
   }
 
+  Future<Response<dynamic>> patch(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+  }) {
+    return _dio.patch<dynamic>(
+      path,
+      data: data,
+      queryParameters: queryParameters,
+    );
+  }
+
   void close() {
     _authInterceptor?.dispose();
     _dio.close();

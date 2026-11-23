@@ -11,6 +11,7 @@ import '../../tracks/presentation/widgets/track_artwork.dart';
 import '../../tracks/providers/tracks_providers.dart';
 import '../../favorites/providers/favorites_providers.dart';
 import '../../tracks/providers/search_tracks_provider.dart';
+import '../../playlists/providers/playlists_providers.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -45,6 +46,8 @@ class HomeScreen extends ConsumerWidget {
       container.invalidate(latestTracksProvider);
       container.invalidate(featuredTracksProvider);
       container.invalidate(searchTracksProvider);
+      container.invalidate(playlistsProvider);
+      container.invalidate(playlistDetailsProvider);
     } catch (_) {
       if (!context.mounted) return;
 
