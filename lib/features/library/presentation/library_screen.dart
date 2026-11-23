@@ -8,6 +8,8 @@ import '../../playlists/providers/playlists_providers.dart';
 import '../../tracks/data/models/track.dart';
 import '../../tracks/presentation/track_formatters.dart';
 import '../../tracks/presentation/widgets/track_artwork.dart';
+import '../../playlists/data/repositories/playlists_repository.dart';
+import '../../playlists/presentation/widgets/playlist_form_dialog.dart';
 
 class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({super.key});
@@ -16,43 +18,116 @@ class LibraryScreen extends ConsumerStatefulWidget {
   ConsumerState<LibraryScreen> createState() => _LibraryScreenState();
 }
 
-class _LibraryScreenState extends ConsumerState<LibraryScreen> {
+class _LibraryScreenState extends ConsumerState<LibraryScreen>
+    with SingleTickerProviderStateMixin {
+  late final TabController _tabController;
+
   int _favoritesPage = 1;
   int _playlistsPage = 1;
+  bool _creating = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _tabController = TabController(length: 2, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _createPlaylist() async {
+    final form = await showDialog<PlaylistFormData>(
+      context: context,
+      builder: (context) => const PlaylistFormDialog(),
+    );
+
+    if (!mounted || form == null) return;
+
+    setState(() => _creating = true);
+
+    try {
+      await ref
+          .read(playlistsRepositoryProvider)
+          .createPlaylist(
+            name: form.name,
+            description: form.description,
+            isPublic: form.isPublic,
+          );
+
+      if (!mounted) return;
+
+      // Refresh all cached playlist pages.
+      ref.invalidate(playlistsProvider);
+
+      setState(() {
+        _playlistsPage = 1;
+      });
+
+      // Switch to Playlists to show the new item.
+      _tabController.animateTo(1);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('پلی‌لیست با موفقیت ساخته شد')),
+      );
+    } catch (_) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('ساخت پلی‌لیست انجام نشد')));
+    } finally {
+      if (mounted) {
+        setState(() => _creating = false);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('کتابخانه'),
-          bottom: const TabBar(
-            tabs: [
-              Tab(icon: Icon(Icons.favorite_outline), text: 'علاقه‌مندی‌ها'),
-              Tab(
-                icon: Icon(Icons.library_music_outlined),
-                text: 'پلی‌لیست‌ها',
-              ),
-            ],
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('کتابخانه'),
+        actions: [
+          IconButton(
+            tooltip: 'ایجاد پلی‌لیست',
+            onPressed: _creating ? null : _createPlaylist,
+            icon: _creating
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.add),
           ),
-        ),
-        body: TabBarView(
-          children: [
-            _FavoritesTab(
-              page: _favoritesPage,
-              onPageChanged: (page) {
-                setState(() => _favoritesPage = page);
-              },
-            ),
-            _PlaylistsTab(
-              page: _playlistsPage,
-              onPageChanged: (page) {
-                setState(() => _playlistsPage = page);
-              },
-            ),
+        ],
+        bottom: TabBar(
+          controller: _tabController,
+          tabs: const [
+            Tab(icon: Icon(Icons.favorite_outline), text: 'علاقه‌مندی‌ها'),
+            Tab(icon: Icon(Icons.library_music_outlined), text: 'پلی‌لیست‌ها'),
           ],
         ),
+      ),
+      body: TabBarView(
+        controller: _tabController,
+        children: [
+          _FavoritesTab(
+            page: _favoritesPage,
+            onPageChanged: (page) {
+              setState(() => _favoritesPage = page);
+            },
+          ),
+          _PlaylistsTab(
+            page: _playlistsPage,
+            onPageChanged: (page) {
+              setState(() => _playlistsPage = page);
+            },
+          ),
+        ],
       ),
     );
   }

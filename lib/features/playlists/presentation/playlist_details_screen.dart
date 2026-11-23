@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../providers/playlists_providers.dart';
 import '../../tracks/presentation/track_formatters.dart';
 import '../../tracks/presentation/widgets/track_artwork.dart';
+import 'widgets/playlist_management_actions.dart';
 
 class PlaylistDetailsScreen extends ConsumerWidget {
   const PlaylistDetailsScreen({super.key, required this.playlistId});
@@ -80,6 +81,10 @@ class PlaylistDetailsScreen extends ConsumerWidget {
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
+
+              const SizedBox(height: 24),
+
+              PlaylistManagementActions(playlist: detail.playlist),
 
               const SizedBox(height: 24),
               const Divider(),
