@@ -9,6 +9,8 @@ import '../../tracks/data/models/track.dart';
 import '../../tracks/presentation/track_formatters.dart';
 import '../../tracks/presentation/widgets/track_artwork.dart';
 import '../../tracks/providers/tracks_providers.dart';
+import '../../favorites/providers/favorites_providers.dart';
+import '../../tracks/providers/search_tracks_provider.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -28,6 +30,7 @@ class HomeScreen extends ConsumerWidget {
   Future<void> _logout(BuildContext context, WidgetRef ref) async {
     final repository = ref.read(authRepositoryProvider);
     final session = ref.read(sessionControllerProvider);
+    final container = ProviderScope.containerOf(context, listen: false);
 
     try {
       await repository.logout();
@@ -37,6 +40,11 @@ class HomeScreen extends ConsumerWidget {
 
     try {
       await session.logout();
+      container.invalidate(favoriteTracksProvider);
+      container.invalidate(trackDetailsProvider);
+      container.invalidate(latestTracksProvider);
+      container.invalidate(featuredTracksProvider);
+      container.invalidate(searchTracksProvider);
     } catch (_) {
       if (!context.mounted) return;
 

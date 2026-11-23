@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/models/track.dart';
 import '../providers/tracks_providers.dart';
+import '../../favorites/presentation/widgets/favorite_button.dart';
 import 'track_formatters.dart';
 import 'widgets/track_artwork.dart';
 
@@ -76,6 +77,12 @@ class _TrackDetailsContent extends StatelessWidget {
                 track.artist ?? 'هنرمند نامشخص',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.titleMedium,
+              ),
+
+              const SizedBox(height: 16),
+
+              Center(
+                child: FavoriteButton(key: ValueKey(track.id), track: track),
               ),
 
               const SizedBox(height: 32),
