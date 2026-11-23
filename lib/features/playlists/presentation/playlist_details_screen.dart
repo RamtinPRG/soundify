@@ -40,9 +40,12 @@ class PlaylistDetailsScreen extends ConsumerWidget {
         data: (detail) => RefreshIndicator(
           onRefresh: () async {
             try {
-              await ref.refresh(playlistDetailsProvider(playlistId).future);
+              final refreshFuture = ref.refresh(
+                playlistDetailsProvider(playlistId).future,
+              );
+              await refreshFuture;
             } catch (_) {
-              // The error state will be shown by Riverpod.
+              // The provider displays the error state.
             }
           },
           child: ListView(

@@ -83,9 +83,10 @@ class _FavoritesTab extends ConsumerWidget {
       data: (result) => RefreshIndicator(
         onRefresh: () async {
           try {
-            await ref.refresh(favoriteTracksProvider(page).future);
+            final refreshFuture = ref.refresh(playlistsProvider(page).future);
+            await refreshFuture;
           } catch (_) {
-            // Error state is displayed by the provider.
+            // The provider displays the error state.
           }
         },
         child: ListView(
@@ -180,9 +181,12 @@ class _PlaylistsTab extends ConsumerWidget {
       data: (result) => RefreshIndicator(
         onRefresh: () async {
           try {
-            await ref.refresh(playlistsProvider(page).future);
+            final refreshFuture = ref.refresh(
+              favoriteTracksProvider(page).future,
+            );
+            await refreshFuture;
           } catch (_) {
-            // Error state is displayed by the provider.
+            // The provider displays the error state.
           }
         },
         child: ListView(

@@ -4,6 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:soundify/app.dart';
 import 'package:soundify/core/storage/token_storage.dart';
+
+import 'package:soundify/features/favorites/providers/favorites_providers.dart';
+import 'package:soundify/features/playlists/data/models/paginated_playlists.dart';
+import 'package:soundify/features/playlists/providers/playlists_providers.dart';
+
 import 'package:soundify/features/tracks/data/models/paginated_tracks.dart';
 import 'package:soundify/features/tracks/providers/tracks_providers.dart';
 
@@ -20,12 +25,26 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          // Simulate an authenticated user.
           tokenStorageProvider.overrideWithValue(FakeTokenStorage()),
+
+          // Mock Home data.
           latestTracksProvider.overrideWith(
             (ref) async => const PaginatedTracks(results: []),
           ),
+
           featuredTracksProvider.overrideWith(
             (ref) async => const PaginatedTracks(results: []),
+          ),
+
+          // Mock Library favorites.
+          favoriteTracksProvider.overrideWith(
+            (ref, page) async => const PaginatedTracks(results: []),
+          ),
+
+          // Mock Library playlists.
+          playlistsProvider.overrideWith(
+            (ref, page) async => const PaginatedPlaylists(results: []),
           ),
         ],
         child: const SoundifyApp(),
@@ -36,7 +55,9 @@ void main() {
 
     final navBar = find.byType(NavigationBar);
 
+    // Home is initially selected.
     expect(navBar, findsOneWidget);
+
     expect(tester.widget<NavigationBar>(navBar).selectedIndex, 0);
 
     expect(find.text('موسیقی برای هر لحظه'), findsOneWidget);
@@ -47,12 +68,20 @@ void main() {
 
     expect(tester.widget<NavigationBar>(navBar).selectedIndex, 2);
 
-    expect(find.text('کتابخانه موسیقی شما'), findsOneWidget);
+    // Verify the new Library screen.
+    expect(find.text('آهنگ‌های موردعلاقه'), findsOneWidget);
+
+    expect(
+      find.text('هنوز آهنگی را به علاقه‌مندی‌ها اضافه نکرده‌اید'),
+      findsOneWidget,
+    );
 
     // Return to Home.
     await tester.tap(find.text('خانه'));
     await tester.pumpAndSettle();
 
     expect(tester.widget<NavigationBar>(navBar).selectedIndex, 0);
+
+    expect(find.text('موسیقی برای هر لحظه'), findsOneWidget);
   });
 }
