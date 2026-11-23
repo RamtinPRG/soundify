@@ -1,0 +1,130 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../providers/playlists_providers.dart';
+import '../../tracks/presentation/track_formatters.dart';
+import '../../tracks/presentation/widgets/track_artwork.dart';
+
+class PlaylistDetailsScreen extends ConsumerWidget {
+  const PlaylistDetailsScreen({super.key, required this.playlistId});
+
+  final int playlistId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final details = ref.watch(playlistDetailsProvider(playlistId));
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('جزئیات پلی‌لیست')),
+      body: details.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stackTrace) => Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.cloud_off_outlined, size: 48),
+              const SizedBox(height: 16),
+              const Text('دریافت پلی‌لیست با مشکل مواجه شد'),
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: () {
+                  ref.invalidate(playlistDetailsProvider(playlistId));
+                },
+                icon: const Icon(Icons.refresh),
+                label: const Text('تلاش مجدد'),
+              ),
+            ],
+          ),
+        ),
+        data: (detail) => RefreshIndicator(
+          onRefresh: () async {
+            try {
+              await ref.refresh(playlistDetailsProvider(playlistId).future);
+            } catch (_) {
+              // The error state will be shown by Riverpod.
+            }
+          },
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(16),
+            children: [
+              // Playlist header
+              const Center(child: Icon(Icons.queue_music, size: 88)),
+
+              const SizedBox(height: 20),
+
+              Text(
+                detail.playlist.name,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+
+              if (detail.playlist.description != null &&
+                  detail.playlist.description!.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text(
+                    detail.playlist.description!,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+
+              const SizedBox(height: 12),
+
+              Text(
+                '${detail.playlist.trackCount ?? detail.tracks.length} آهنگ',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+
+              const SizedBox(height: 24),
+              const Divider(),
+              const SizedBox(height: 12),
+
+              Text(
+                'آهنگ‌های پلی‌لیست',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+
+              const SizedBox(height: 12),
+
+              if (detail.tracks.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(32),
+                  child: Center(child: Text('این پلی‌لیست هنوز آهنگی ندارد')),
+                ),
+
+              for (final item in detail.tracks)
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                  leading: TrackArtwork(track: item.track, size: 56),
+                  title: Text(
+                    item.track.title ?? 'بدون عنوان',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Text(
+                    item.track.artist ?? 'هنرمند نامشخص',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Text(
+                      formatTrackDuration(item.track.durationSeconds),
+                    ),
+                  ),
+                  onTap: () {
+                    context.push(
+                      '/tracks/${Uri.encodeComponent(item.track.id)}',
+                    );
+                  },
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

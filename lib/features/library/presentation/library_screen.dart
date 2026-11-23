@@ -1,42 +1,342 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class LibraryScreen extends StatelessWidget {
+import '../../favorites/providers/favorites_providers.dart';
+import '../../playlists/data/models/playlist.dart';
+import '../../playlists/providers/playlists_providers.dart';
+import '../../tracks/data/models/track.dart';
+import '../../tracks/presentation/track_formatters.dart';
+import '../../tracks/presentation/widgets/track_artwork.dart';
+
+class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({super.key});
 
   @override
+  ConsumerState<LibraryScreen> createState() => _LibraryScreenState();
+}
+
+class _LibraryScreenState extends ConsumerState<LibraryScreen> {
+  int _favoritesPage = 1;
+  int _playlistsPage = 1;
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('کتابخانه')),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.library_music_outlined,
-                size: 72,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              const SizedBox(height: 24),
-              Text(
-                'کتابخانه موسیقی شما',
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'پلی‌لیست‌ها و آهنگ‌های موردعلاقه '
-                'شما در این قسمت نمایش داده می‌شوند.',
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'این بخش به‌زودی تکمیل می‌شود.',
-                textAlign: TextAlign.center,
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('کتابخانه'),
+          bottom: const TabBar(
+            tabs: [
+              Tab(icon: Icon(Icons.favorite_outline), text: 'علاقه‌مندی‌ها'),
+              Tab(
+                icon: Icon(Icons.library_music_outlined),
+                text: 'پلی‌لیست‌ها',
               ),
             ],
           ),
         ),
+        body: TabBarView(
+          children: [
+            _FavoritesTab(
+              page: _favoritesPage,
+              onPageChanged: (page) {
+                setState(() => _favoritesPage = page);
+              },
+            ),
+            _PlaylistsTab(
+              page: _playlistsPage,
+              onPageChanged: (page) {
+                setState(() => _playlistsPage = page);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------
+// Favorites
+// ---------------------------------------------
+
+class _FavoritesTab extends ConsumerWidget {
+  const _FavoritesTab({required this.page, required this.onPageChanged});
+
+  final int page;
+  final ValueChanged<int> onPageChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final favorites = ref.watch(favoriteTracksProvider(page));
+
+    return favorites.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, stackTrace) => _LoadError(
+        message: 'دریافت علاقه‌مندی‌ها با مشکل مواجه شد',
+        onRetry: () {
+          ref.invalidate(favoriteTracksProvider(page));
+        },
+      ),
+      data: (result) => RefreshIndicator(
+        onRefresh: () async {
+          try {
+            await ref.refresh(favoriteTracksProvider(page).future);
+          } catch (_) {
+            // Error state is displayed by the provider.
+          }
+        },
+        child: ListView(
+          key: PageStorageKey('favorites-page-$page'),
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          children: [
+            Text(
+              'آهنگ‌های موردعلاقه',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 8),
+            Text('تعداد: ${result.count ?? result.results.length}'),
+            const SizedBox(height: 16),
+
+            if (result.results.isEmpty)
+              const _EmptyList(
+                icon: Icons.favorite_border,
+                message: 'هنوز آهنگی را به علاقه‌مندی‌ها اضافه نکرده‌اید',
+              ),
+
+            for (final track in result.results)
+              _FavoriteTrackTile(track: track),
+
+            const SizedBox(height: 16),
+
+            _PaginationBar(
+              page: page,
+              hasNextPage: result.hasNextPage,
+              onPageChanged: onPageChanged,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FavoriteTrackTile extends StatelessWidget {
+  const _FavoriteTrackTile({required this.track});
+
+  final Track track;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(vertical: 4),
+      leading: TrackArtwork(track: track, size: 56),
+      title: Text(
+        track.title ?? 'بدون عنوان',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      subtitle: Text(
+        track.artist ?? 'هنرمند نامشخص',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      trailing: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Text(formatTrackDuration(track.durationSeconds)),
+      ),
+      onTap: () {
+        context.push('/tracks/${Uri.encodeComponent(track.id)}');
+      },
+    );
+  }
+}
+
+// ---------------------------------------------
+// Playlists
+// ---------------------------------------------
+
+class _PlaylistsTab extends ConsumerWidget {
+  const _PlaylistsTab({required this.page, required this.onPageChanged});
+
+  final int page;
+  final ValueChanged<int> onPageChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final playlists = ref.watch(playlistsProvider(page));
+
+    return playlists.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, stackTrace) => _LoadError(
+        message: 'دریافت پلی‌لیست‌ها با مشکل مواجه شد',
+        onRetry: () {
+          ref.invalidate(playlistsProvider(page));
+        },
+      ),
+      data: (result) => RefreshIndicator(
+        onRefresh: () async {
+          try {
+            await ref.refresh(playlistsProvider(page).future);
+          } catch (_) {
+            // Error state is displayed by the provider.
+          }
+        },
+        child: ListView(
+          key: PageStorageKey('playlists-page-$page'),
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          children: [
+            Text(
+              'پلی‌لیست‌های من',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 8),
+            Text('تعداد: ${result.count ?? result.results.length}'),
+            const SizedBox(height: 16),
+
+            if (result.results.isEmpty)
+              const _EmptyList(
+                icon: Icons.library_music_outlined,
+                message: 'هنوز پلی‌لیستی نساخته‌اید',
+              ),
+
+            for (final playlist in result.results)
+              _PlaylistTile(playlist: playlist),
+
+            const SizedBox(height: 16),
+
+            _PaginationBar(
+              page: page,
+              hasNextPage: result.hasNextPage,
+              onPageChanged: onPageChanged,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PlaylistTile extends StatelessWidget {
+  const _PlaylistTile({required this.playlist});
+
+  final Playlist playlist;
+
+  @override
+  Widget build(BuildContext context) {
+    final trackCount = playlist.trackCount;
+
+    final countText = trackCount == null
+        ? 'تعداد آهنگ نامشخص'
+        : '$trackCount آهنگ';
+
+    final description = playlist.description?.trim();
+
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.queue_music, size: 32),
+        title: Text(
+          playlist.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        subtitle: Text(
+          description == null || description.isEmpty
+              ? countText
+              : '$countText • $description',
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        trailing: const Icon(Icons.chevron_left),
+        onTap: () {
+          context.push('/playlists/${playlist.id}');
+        },
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------
+// Shared widgets
+// ---------------------------------------------
+
+class _PaginationBar extends StatelessWidget {
+  const _PaginationBar({
+    required this.page,
+    required this.hasNextPage,
+    required this.onPageChanged,
+  });
+
+  final int page;
+  final bool hasNextPage;
+  final ValueChanged<int> onPageChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        OutlinedButton(
+          onPressed: page > 1 ? () => onPageChanged(page - 1) : null,
+          child: const Text('قبلی'),
+        ),
+        Text('صفحه $page'),
+        FilledButton(
+          onPressed: hasNextPage ? () => onPageChanged(page + 1) : null,
+          child: const Text('بعدی'),
+        ),
+      ],
+    );
+  }
+}
+
+class _EmptyList extends StatelessWidget {
+  const _EmptyList({required this.icon, required this.message});
+
+  final IconData icon;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 48),
+      child: Column(
+        children: [
+          Icon(icon, size: 56),
+          const SizedBox(height: 16),
+          Text(message, textAlign: TextAlign.center),
+        ],
+      ),
+    );
+  }
+}
+
+class _LoadError extends StatelessWidget {
+  const _LoadError({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.cloud_off_outlined, size: 48),
+          const SizedBox(height: 16),
+          Text(message, textAlign: TextAlign.center),
+          const SizedBox(height: 16),
+          OutlinedButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh),
+            label: const Text('تلاش مجدد'),
+          ),
+        ],
       ),
     );
   }

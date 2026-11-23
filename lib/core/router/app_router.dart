@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../auth/session_controller.dart';
 
@@ -22,6 +23,8 @@ import '../../features/profile/presentation/security_settings_screen.dart';
 // Router widgets
 import 'main_shell_screen.dart';
 import 'startup_screen.dart';
+
+import '../../features/playlists/presentation/playlist_details_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final session = ref.read(sessionControllerProvider);
@@ -155,6 +158,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/security',
         builder: (context, state) => const SecuritySettingsScreen(),
+      ),
+
+      GoRoute(
+        path: '/playlists/:id',
+        builder: (context, state) {
+          final rawId = state.pathParameters['id'];
+          final id = int.tryParse(rawId ?? '');
+
+          if (id == null || id <= 0) {
+            return const Scaffold(
+              body: Center(child: Text('شناسه پلی‌لیست نامعتبر است')),
+            );
+          }
+
+          return PlaylistDetailsScreen(playlistId: id);
+        },
       ),
     ],
   );
