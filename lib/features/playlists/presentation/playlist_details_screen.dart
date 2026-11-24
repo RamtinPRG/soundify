@@ -104,18 +104,29 @@ class PlaylistDetailsScreen extends ConsumerWidget {
 
                       final controller = ref.read(playbackControllerProvider);
 
+                      if (controller.isBusy) return;
+
                       await controller.playQueue(tracks);
 
                       if (!context.mounted) return;
 
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            controller.errorMessage ?? 'صف پخش آماده شد',
+                      if (!controller.canResume ||
+                          controller.errorMessage != null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              controller.errorMessage ??
+                                  'آماده‌سازی صف پخش انجام نشد',
+                            ),
                           ),
-                        ),
-                      );
+                        );
+
+                        return;
+                      }
+
+                      context.push('/now-playing');
                     },
+
                     icon: const Icon(Icons.play_arrow),
                     label: const Text('پخش همه آهنگ‌ها'),
                   ),

@@ -92,6 +92,8 @@ class PlaybackController extends ChangeNotifier {
 
   bool get hasPrevious => _sourceReady && _player.hasPrevious;
 
+  bool get canResume => _sourceReady;
+
   bool _isCurrent(int generation) => !_disposed && _generation == generation;
 
   void _notify() {
@@ -278,6 +280,49 @@ class PlaybackController extends ChangeNotifier {
     } finally {
       _busy = false;
       _notify();
+    }
+  }
+
+  Future<void> jumpTo(int index) async {
+    if (_disposed || _busy) return;
+
+    if (index < 0 || index >= _queue.length) {
+      return;
+    }
+
+    // Reload the queue if its previous loading failed.
+    if (!_sourceReady) {
+      await playQueue(_queue, initialIndex: index);
+      return;
+    }
+
+    final generation = _generation;
+
+    _busy = true;
+    _errorMessage = null;
+    _notify();
+
+    try {
+      await _player.seek(Duration.zero, index: index);
+
+      if (!_isCurrent(generation)) return;
+
+      _currentIndex = _player.currentIndex ?? index;
+      _position = _player.position;
+      _duration = _player.duration;
+
+      if (!_player.playing) {
+        _startPlayback(generation);
+      }
+    } catch (_) {
+      if (!_isCurrent(generation)) return;
+
+      _errorMessage = 'پخش آهنگ انتخاب‌شده انجام نشد';
+    } finally {
+      if (_isCurrent(generation)) {
+        _busy = false;
+        _notify();
+      }
     }
   }
 

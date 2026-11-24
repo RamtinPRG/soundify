@@ -26,6 +26,8 @@ import 'startup_screen.dart';
 
 import '../../features/playlists/presentation/playlist_details_screen.dart';
 
+import '../../features/player/presentation/now_playing_screen.dart';
+
 final appRouterProvider = Provider<GoRouter>((ref) {
   final session = ref.read(sessionControllerProvider);
 
@@ -174,6 +176,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
           return PlaylistDetailsScreen(playlistId: id);
         },
+      ),
+
+      GoRoute(
+        path: '/now-playing',
+        builder: (context, state) => const NowPlayingScreen(),
       ),
     ],
   );
