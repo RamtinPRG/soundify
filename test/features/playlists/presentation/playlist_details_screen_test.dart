@@ -46,5 +46,6 @@ void main() {
     expect(find.text('Test Song'), findsOneWidget);
     expect(find.text('Test Artist'), findsOneWidget);
     expect(find.text('3:00'), findsOneWidget);
+    expect(find.text('پخش همه آهنگ‌ها'), findsOneWidget);
   });
 }

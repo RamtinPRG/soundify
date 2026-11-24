@@ -10,19 +10,45 @@ import 'track_stream_url.dart';
 class PlaybackController extends ChangeNotifier {
   PlaybackController({AudioPlayer? player})
     : _player = player ?? AudioPlayer() {
-    _subscription = _player.playerStateStream.listen(
-      (_) => _notify(),
-      onError: (Object error, StackTrace stackTrace) {
-        _errorMessage = 'خطا در پخش موسیقی';
-        _notify();
-      },
-    );
+    _stateSubscription = _player.playerStateStream.listen((_) => _notify());
+
+    _positionSubscription = _player.positionStream.listen((position) {
+      _position = position;
+      _notify();
+    });
+
+    _durationSubscription = _player.durationStream.listen((duration) {
+      _duration = duration;
+      _notify();
+    });
+
+    _indexSubscription = _player.currentIndexStream.listen((index) {
+      _currentIndex = index;
+      _position = _player.position;
+      _duration = _player.duration;
+      _notify();
+    });
+
+    _errorSubscription = _player.errorStream.listen((error) {
+      _errorMessage = 'خطا در پخش آهنگ';
+      _notify();
+    });
   }
 
   final AudioPlayer _player;
-  late final StreamSubscription<PlayerState> _subscription;
 
-  String? _currentTrackId;
+  late final StreamSubscription<PlayerState> _stateSubscription;
+  late final StreamSubscription<Duration> _positionSubscription;
+  late final StreamSubscription<Duration?> _durationSubscription;
+  late final StreamSubscription<int?> _indexSubscription;
+  late final StreamSubscription<PlayerException> _errorSubscription;
+
+  List<Track> _queue = const [];
+  int? _currentIndex;
+
+  Duration _position = Duration.zero;
+  Duration? _duration;
+
   String? _errorMessage;
 
   bool _busy = false;
@@ -30,7 +56,26 @@ class PlaybackController extends ChangeNotifier {
   bool _disposed = false;
   int _generation = 0;
 
-  String? get currentTrackId => _currentTrackId;
+  // Public playback state
+
+  List<Track> get queue => _queue;
+  int? get currentIndex => _currentIndex;
+
+  Track? get currentTrack {
+    final index = _currentIndex;
+
+    if (index == null || index < 0 || index >= _queue.length) {
+      return null;
+    }
+
+    return _queue[index];
+  }
+
+  String? get currentTrackId => currentTrack?.id;
+
+  Duration get position => _position;
+  Duration? get duration => _duration;
+
   String? get errorMessage => _errorMessage;
   bool get isBusy => _busy;
 
@@ -43,57 +88,106 @@ class PlaybackController extends ChangeNotifier {
 
   bool get isCompleted => _player.processingState == ProcessingState.completed;
 
+  bool get hasNext => _sourceReady && _player.hasNext;
+
+  bool get hasPrevious => _sourceReady && _player.hasPrevious;
+
   bool _isCurrent(int generation) => !_disposed && _generation == generation;
 
   void _notify() {
     if (!_disposed) notifyListeners();
   }
 
+  // We don't await AudioPlayer.play() in the
+  // UI because it may remain pending until
+  // playback stops or completes.
+  void _startPlayback(int generation) {
+    unawaited(_playInBackground(generation));
+  }
+
+  Future<void> _playInBackground(int generation) async {
+    try {
+      await _player.play();
+    } catch (_) {
+      if (!_isCurrent(generation)) return;
+
+      _errorMessage = 'خطا در پخش موسیقی';
+      _notify();
+    }
+  }
+
+  // Play a single track, preserving the existing
+  // queue when resuming the current track.
   Future<void> play(Track track) async {
     if (_disposed || _busy) return;
+
+    if (_sourceReady && currentTrackId == track.id) {
+      await resume();
+      return;
+    }
+
+    await playQueue([track]);
+  }
+
+  // Load an entire queue and start at initialIndex.
+  Future<void> playQueue(List<Track> tracks, {int initialIndex = 0}) async {
+    if (_disposed || _busy) return;
+
+    if (tracks.isEmpty) {
+      throw ArgumentError('Playback queue cannot be empty.');
+    }
+
+    RangeError.checkValueInInterval(
+      initialIndex,
+      0,
+      tracks.length - 1,
+      'initialIndex',
+    );
+
+    // Validate all IDs before changing the player.
+    final sources = <AudioSource>[];
+
+    for (final track in tracks) {
+      sources.add(AudioSource.uri(Uri.parse(trackStreamUrl(track.id))));
+    }
 
     final generation = ++_generation;
 
     _busy = true;
+    _sourceReady = false;
     _errorMessage = null;
+
+    _queue = List<Track>.unmodifiable(tracks);
+    _currentIndex = initialIndex;
+    _position = Duration.zero;
+    _duration = null;
+
     _notify();
 
     try {
-      if (_currentTrackId != track.id || !_sourceReady) {
-        _currentTrackId = track.id;
-        _sourceReady = false;
-
-        await _player.stop();
-
-        if (!_isCurrent(generation)) return;
-
-        await _player.setUrl(trackStreamUrl(track.id));
-
-        if (!_isCurrent(generation)) return;
-
-        _sourceReady = true;
-      } else if (isCompleted) {
-        // Replay from the beginning.
-        await _player.seek(Duration.zero);
-      }
+      await _player.stop();
 
       if (!_isCurrent(generation)) return;
 
-      // play() can remain pending until playback ends.
-      // Do not await it here.
-      unawaited(
-        _player.play().catchError((Object error, StackTrace stackTrace) {
-          if (!_isCurrent(generation)) return;
-
-          _errorMessage = 'خطا در پخش موسیقی';
-          _notify();
-        }),
+      await _player.setAudioSources(
+        sources,
+        initialIndex: initialIndex,
+        initialPosition: Duration.zero,
+        preload: true,
       );
+
+      if (!_isCurrent(generation)) return;
+
+      _sourceReady = true;
+      _currentIndex = _player.currentIndex ?? initialIndex;
+      _duration = _player.duration;
+
+      _startPlayback(generation);
     } catch (_) {
       if (!_isCurrent(generation)) return;
 
       _sourceReady = false;
-      _errorMessage = 'بارگذاری آهنگ انجام نشد';
+      _errorMessage = 'بارگذاری صف پخش انجام نشد';
     } finally {
       if (_isCurrent(generation)) {
         _busy = false;
@@ -102,8 +196,30 @@ class PlaybackController extends ChangeNotifier {
     }
   }
 
+  Future<void> resume() async {
+    if (_disposed || _busy || !_sourceReady) return;
+
+    final generation = _generation;
+
+    try {
+      if (isCompleted) {
+        await _player.seek(Duration.zero, index: _player.currentIndex ?? 0);
+      }
+
+      if (!_isCurrent(generation)) return;
+
+      _errorMessage = null;
+      _startPlayback(generation);
+      _notify();
+    } catch (_) {
+      if (!_isCurrent(generation)) return;
+      _errorMessage = 'ادامه پخش انجام نشد';
+      _notify();
+    }
+  }
+
   Future<void> pause() async {
-    if (_disposed || _busy) return;
+    if (_disposed || _busy || !_sourceReady) return;
 
     _busy = true;
     _notify();
@@ -111,7 +227,54 @@ class PlaybackController extends ChangeNotifier {
     try {
       await _player.pause();
     } catch (_) {
-      _errorMessage = 'توقف موقت پخش انجام نشد';
+      _errorMessage = 'توقف موقت انجام نشد';
+    } finally {
+      _busy = false;
+      _notify();
+    }
+  }
+
+  Future<void> seek(Duration position) async {
+    if (_disposed || _busy || !_sourceReady) return;
+
+    try {
+      await _player.seek(position);
+    } catch (_) {
+      _errorMessage = 'جابه‌جایی در آهنگ انجام نشد';
+      _notify();
+    }
+  }
+
+  Future<void> next() async {
+    if (_disposed || _busy || !hasNext) return;
+
+    _busy = true;
+    _notify();
+
+    try {
+      await _player.seekToNext();
+      _position = _player.position;
+      _duration = _player.duration;
+    } catch (_) {
+      _errorMessage = 'رفتن به آهنگ بعدی انجام نشد';
+    } finally {
+      _busy = false;
+      _notify();
+    }
+  }
+
+  Future<void> previous() async {
+    if (_disposed || _busy || !hasPrevious) return;
+
+    _busy = true;
+    _notify();
+
+    try {
+      await _player.seekToPrevious();
+      _position = _player.position;
+      _duration = _player.duration;
+    } catch (_) {
+      _errorMessage = 'رفتن به آهنگ قبلی انجام نشد';
     } finally {
       _busy = false;
       _notify();
@@ -121,19 +284,27 @@ class PlaybackController extends ChangeNotifier {
   Future<void> stop() async {
     if (_disposed) return;
 
-    // Cancel pending playback operations.
-    ++_generation;
+    final generation = ++_generation;
 
-    _currentTrackId = null;
+    _busy = true;
     _sourceReady = false;
+    _queue = const [];
+    _currentIndex = null;
+    _position = Duration.zero;
+    _duration = null;
     _errorMessage = null;
-    _busy = false;
+
     _notify();
 
     try {
       await _player.stop();
     } catch (_) {
-      // The player is being stopped; leave the UI reset.
+      // Keep the UI cleared even if stop fails.
+    } finally {
+      if (_isCurrent(generation)) {
+        _busy = false;
+        _notify();
+      }
     }
   }
 
@@ -142,7 +313,12 @@ class PlaybackController extends ChangeNotifier {
     _disposed = true;
     ++_generation;
 
-    unawaited(_subscription.cancel());
+    unawaited(_stateSubscription.cancel());
+    unawaited(_positionSubscription.cancel());
+    unawaited(_durationSubscription.cancel());
+    unawaited(_indexSubscription.cancel());
+    unawaited(_errorSubscription.cancel());
+
     unawaited(_player.dispose());
 
     super.dispose();

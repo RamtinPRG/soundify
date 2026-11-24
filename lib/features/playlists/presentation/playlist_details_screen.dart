@@ -7,6 +7,7 @@ import '../../tracks/presentation/track_formatters.dart';
 import '../../tracks/presentation/widgets/track_artwork.dart';
 import 'widgets/playlist_management_actions.dart';
 import 'widgets/remove_from_playlist_button.dart';
+import '../../player/data/playback_controller.dart';
 
 class PlaylistDetailsScreen extends ConsumerWidget {
   const PlaylistDetailsScreen({super.key, required this.playlistId});
@@ -90,6 +91,38 @@ class PlaylistDetailsScreen extends ConsumerWidget {
               const SizedBox(height: 24),
               const Divider(),
               const SizedBox(height: 12),
+
+              if (detail.tracks.isNotEmpty) ...[
+                const SizedBox(height: 16),
+
+                Center(
+                  child: FilledButton.icon(
+                    onPressed: () async {
+                      final tracks = detail.tracks
+                          .map((item) => item.track)
+                          .toList(growable: false);
+
+                      final controller = ref.read(playbackControllerProvider);
+
+                      await controller.playQueue(tracks);
+
+                      if (!context.mounted) return;
+
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            controller.errorMessage ?? 'صف پخش آماده شد',
+                          ),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.play_arrow),
+                    label: const Text('پخش همه آهنگ‌ها'),
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+              ],
 
               Text(
                 'آهنگ‌های پلی‌لیست',
