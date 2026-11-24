@@ -6,6 +6,9 @@ import 'package:soundify/core/storage/token_storage.dart';
 import 'package:soundify/features/tracks/data/models/track.dart';
 import 'package:soundify/features/tracks/data/models/paginated_tracks.dart';
 import 'package:soundify/features/tracks/providers/tracks_providers.dart';
+import 'package:soundify/features/player/data/playback_controller.dart';
+
+import 'support/test_playback_controller.dart';
 
 class FakeTokenStorage extends TokenStorage {
   FakeTokenStorage(this.accessToken);
@@ -40,6 +43,9 @@ void main() {
   });
 
   testWidgets('Restores home when a token exists', (tester) async {
+    final playback = TestPlaybackController();
+
+    addTearDown(playback.dispose);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -74,6 +80,7 @@ void main() {
               ],
             ),
           ),
+          playbackControllerProvider.overrideWithValue(playback),
         ],
         child: const SoundifyApp(),
       ),

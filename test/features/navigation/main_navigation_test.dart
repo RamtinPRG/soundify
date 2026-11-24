@@ -12,6 +12,10 @@ import 'package:soundify/features/playlists/providers/playlists_providers.dart';
 import 'package:soundify/features/tracks/data/models/paginated_tracks.dart';
 import 'package:soundify/features/tracks/providers/tracks_providers.dart';
 
+import 'package:soundify/features/player/data/playback_controller.dart';
+
+import '../../support/test_playback_controller.dart';
+
 class FakeTokenStorage extends TokenStorage {
   @override
   Future<String?> getAccessToken() async => 'test-token';
@@ -22,6 +26,9 @@ class FakeTokenStorage extends TokenStorage {
 
 void main() {
   testWidgets('Switches between Home and Library tabs', (tester) async {
+    final playback = TestPlaybackController();
+
+    addTearDown(playback.dispose);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -46,6 +53,7 @@ void main() {
           playlistsProvider.overrideWith(
             (ref, page) async => const PaginatedPlaylists(results: []),
           ),
+          playbackControllerProvider.overrideWithValue(playback),
         ],
         child: const SoundifyApp(),
       ),
