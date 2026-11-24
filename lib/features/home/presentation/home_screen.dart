@@ -12,6 +12,7 @@ import '../../tracks/providers/tracks_providers.dart';
 import '../../favorites/providers/favorites_providers.dart';
 import '../../tracks/providers/search_tracks_provider.dart';
 import '../../playlists/providers/playlists_providers.dart';
+import '../../player/data/playback_controller.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -32,6 +33,7 @@ class HomeScreen extends ConsumerWidget {
     final repository = ref.read(authRepositoryProvider);
     final session = ref.read(sessionControllerProvider);
     final container = ProviderScope.containerOf(context, listen: false);
+    await ref.read(playbackControllerProvider).stop();
 
     try {
       await repository.logout();

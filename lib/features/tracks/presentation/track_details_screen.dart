@@ -7,6 +7,7 @@ import '../../favorites/presentation/widgets/favorite_button.dart';
 import 'track_formatters.dart';
 import 'widgets/track_artwork.dart';
 import '../../playlists/presentation/widgets/add_to_playlist_sheet.dart';
+import '../../player/presentation/widgets/track_play_button.dart';
 
 class TrackDetailsScreen extends ConsumerWidget {
   const TrackDetailsScreen({super.key, required this.id});
@@ -89,6 +90,10 @@ class _TrackDetailsContent extends StatelessWidget {
               const SizedBox(height: 12),
 
               Center(child: AddToPlaylistButton(trackId: track.id)),
+
+              const SizedBox(height: 24),
+
+              Center(child: TrackPlayButton(track: track)),
 
               const SizedBox(height: 32),
 
