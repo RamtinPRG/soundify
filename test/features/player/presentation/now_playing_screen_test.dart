@@ -108,7 +108,15 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [playbackControllerProvider.overrideWithValue(controller)],
-        child: const MaterialApp(home: NowPlayingScreen()),
+        child: MaterialApp(
+          home: NowPlayingScreen(),
+          builder: (context, child) {
+            return MediaQuery(
+              data: MediaQuery.of(context).copyWith(disableAnimations: true),
+              child: child!,
+            );
+          },
+        ),
       ),
     );
 

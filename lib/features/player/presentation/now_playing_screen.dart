@@ -8,6 +8,7 @@ import '../../tracks/presentation/widgets/track_artwork.dart';
 import '../../tracks/presentation/track_formatters.dart';
 import '../data/playback_controller.dart';
 import 'widgets/playback_controls.dart';
+import 'widgets/playback_equalizer.dart';
 
 class NowPlayingScreen extends ConsumerWidget {
   const NowPlayingScreen({super.key});
@@ -38,6 +39,17 @@ class NowPlayingScreen extends ConsumerWidget {
                         _TrackHeader(track: track),
 
                         const SizedBox(height: 24),
+
+                        PlaybackEqualizer(
+                          key: ValueKey(controller.currentTrackId),
+                          active:
+                              controller.isPlaying &&
+                              !controller.isBusy &&
+                              !controller.isBuffering &&
+                              !controller.isCompleted,
+                        ),
+
+                        const SizedBox(height: 16),
 
                         PlaybackControls(controller: controller, large: true),
                       ],
