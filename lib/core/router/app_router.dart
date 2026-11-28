@@ -28,12 +28,16 @@ import '../../features/playlists/presentation/playlist_details_screen.dart';
 
 import '../../features/player/presentation/now_playing_screen.dart';
 
+import '../../features/onboarding/providers/onboarding_controller.dart';
+import '../../features/onboarding/presentation/onboarding_screen.dart';
+
 final appRouterProvider = Provider<GoRouter>((ref) {
   final session = ref.read(sessionControllerProvider);
+  final onboarding = ref.watch(onboardingControllerProvider);
 
   final router = GoRouter(
     initialLocation: '/startup',
-    refreshListenable: session,
+    refreshListenable: Listenable.merge([session, onboarding]),
 
     redirect: (context, state) {
       final location = state.matchedLocation;
@@ -46,6 +50,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           location == '/register' ||
           location == '/verify-otp' ||
           location == '/forgot-password';
+
+      if (onboarding.status == OnboardingStatus.loading) {
+        return state.matchedLocation == '/startup' ? null : '/startup';
+      }
+
+      if (onboarding.status == OnboardingStatus.required) {
+        return state.matchedLocation == '/onboarding' ? null : '/onboarding';
+      }
+
+      // Onboarding has just finished.
+      // Let the existing session logic choose the next screen.
+      if (state.matchedLocation == '/onboarding') {
+        return '/startup';
+      }
 
       if (session.status == SessionStatus.loading) {
         return isStartup ? null : '/startup';
@@ -181,6 +199,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/now-playing',
         builder: (context, state) => const NowPlayingScreen(),
+      ),
+
+      GoRoute(
+        path: '/onboarding',
+        builder: (context, state) => const OnboardingScreen(),
       ),
     ],
   );

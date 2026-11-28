@@ -13,8 +13,10 @@ import 'package:soundify/features/tracks/data/models/paginated_tracks.dart';
 import 'package:soundify/features/tracks/providers/tracks_providers.dart';
 
 import 'package:soundify/features/player/data/playback_controller.dart';
+import 'package:soundify/features/onboarding/data/onboarding_store.dart';
 
 import '../../support/test_playback_controller.dart';
+import '../../support/test_onboarding_store.dart';
 
 class FakeTokenStorage extends TokenStorage {
   @override
@@ -54,6 +56,9 @@ void main() {
             (ref, page) async => const PaginatedPlaylists(results: []),
           ),
           playbackControllerProvider.overrideWithValue(playback),
+          onboardingStoreProvider.overrideWithValue(
+            TestOnboardingStore(completed: true),
+          ),
         ],
         child: const SoundifyApp(),
       ),

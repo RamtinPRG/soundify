@@ -9,6 +9,9 @@ import 'package:soundify/features/tracks/providers/tracks_providers.dart';
 import 'package:soundify/features/player/data/playback_controller.dart';
 
 import 'support/test_playback_controller.dart';
+import 'support/test_onboarding_store.dart';
+
+import 'package:soundify/features/onboarding/data/onboarding_store.dart';
 
 class FakeTokenStorage extends TokenStorage {
   FakeTokenStorage(this.accessToken);
@@ -32,6 +35,9 @@ void main() {
       ProviderScope(
         overrides: [
           tokenStorageProvider.overrideWithValue(FakeTokenStorage(null)),
+          onboardingStoreProvider.overrideWithValue(
+            TestOnboardingStore(completed: true),
+          ),
         ],
         child: const SoundifyApp(),
       ),
@@ -52,6 +58,10 @@ void main() {
           // Simulate an authenticated user
           tokenStorageProvider.overrideWithValue(
             FakeTokenStorage('test-token'),
+          ),
+
+          onboardingStoreProvider.overrideWithValue(
+            TestOnboardingStore(completed: true),
           ),
 
           // Mock featured tracks
