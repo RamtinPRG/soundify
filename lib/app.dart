@@ -16,6 +16,9 @@ class SoundifyApp extends ConsumerWidget {
       title: 'Soundify',
       debugShowCheckedModeBanner: false,
       routerConfig: router,
+      locale: const Locale('fa'),
+      supportedLocales: const [Locale('fa')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: Colors.deepPurple,
@@ -23,12 +26,6 @@ class SoundifyApp extends ConsumerWidget {
         ),
         useMaterial3: true,
       ),
-      builder: (context, child) {
-        return Directionality(
-          textDirection: TextDirection.rtl,
-          child: child ?? const SizedBox.shrink(),
-        );
-      },
     );
   }
 }

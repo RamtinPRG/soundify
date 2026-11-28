@@ -13,10 +13,17 @@ class ApiException implements Exception {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
-        return const ApiException('Connection timed out.');
+        return const ApiException(
+          'زمان اتصال به سرور به پایان رسید. دوباره تلاش کنید.',
+        );
 
       case DioExceptionType.connectionError:
-        return const ApiException('Unable to connect to the server.');
+        return const ApiException(
+          'اتصال به سرور برقرار نشد. اینترنت خود را بررسی کنید.',
+        );
+
+      case DioExceptionType.cancel:
+        return const ApiException('درخواست لغو شد.');
 
       default:
         break;
@@ -24,18 +31,37 @@ class ApiException implements Exception {
 
     switch (statusCode) {
       case 400:
-        return const ApiException('Invalid request.', statusCode: 400);
+        return const ApiException(
+          'اطلاعات درخواست نامعتبر است.',
+          statusCode: 400,
+        );
       case 401:
-        return const ApiException('Unauthorized.', statusCode: 401);
+        return const ApiException(
+          'ورود به حساب کاربری لازم است.',
+          statusCode: 401,
+        );
       case 403:
-        return const ApiException('Access denied.', statusCode: 403);
+        return const ApiException(
+          'دسترسی به این بخش امکان‌پذیر نیست.',
+          statusCode: 403,
+        );
       case 404:
-        return const ApiException('Resource not found.', statusCode: 404);
+        return const ApiException('مورد درخواستی پیدا نشد.', statusCode: 404);
+      case 409:
+        return const ApiException(
+          'اطلاعات با داده‌های موجود تداخل دارد.',
+          statusCode: 409,
+        );
+      case 429:
+        return const ApiException(
+          'تعداد درخواست‌ها زیاد است. کمی صبر کنید.',
+          statusCode: 429,
+        );
       default:
         return ApiException(
           statusCode != null && statusCode >= 500
-              ? 'Server error.'
-              : 'Request failed.',
+              ? 'خطایی در سرور رخ داد. دوباره تلاش کنید.'
+              : 'درخواست انجام نشد. دوباره تلاش کنید.',
           statusCode: statusCode,
         );
     }

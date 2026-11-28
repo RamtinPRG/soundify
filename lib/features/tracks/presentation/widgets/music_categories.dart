@@ -35,7 +35,12 @@ class MusicCategories extends StatelessWidget {
           builder: (context, constraints) {
             const gap = 12.0;
 
-            final columns = constraints.maxWidth < 280 ? 1 : 2;
+            // Leave enough room for labels when system text size increases.
+            final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
+            final minCardWidth = 134.0 * textScale.clamp(1.0, 2.0);
+            final columns = constraints.maxWidth < 2 * minCardWidth + gap
+                ? 1
+                : 2;
 
             final itemWidth = columns == 1
                 ? constraints.maxWidth
