@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:soundify/app.dart';
 import 'package:soundify/core/storage/token_storage.dart';
@@ -46,6 +47,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('ورود به Soundify'), findsOneWidget);
+
+    final context = tester.element(find.text('ورود به Soundify'));
+    expect(Localizations.localeOf(context).languageCode, 'fa');
+    expect(Directionality.of(context), TextDirection.rtl);
+    expect(MaterialLocalizations.of(context).backButtonTooltip, isNot('Back'));
   });
 
   testWidgets('Restores home when a token exists', (tester) async {

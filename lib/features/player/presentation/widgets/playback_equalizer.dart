@@ -38,7 +38,7 @@ class _PlaybackEqualizerState extends State<PlaybackEqualizer>
 
     _reducedMotion = MediaQuery.disableAnimationsOf(context);
 
-    _tickerEnabled = TickerMode.of(context);
+    _tickerEnabled = TickerMode.valuesOf(context).enabled;
 
     _syncAnimation();
   }
