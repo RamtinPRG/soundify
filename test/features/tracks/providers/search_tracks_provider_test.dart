@@ -54,15 +54,18 @@ void main() {
       api.close();
     });
 
-    final results = await container.read(
-      searchTracksProvider((
-        query: 'Coldplay',
-        ordering: TrackOrdering.titleAscending,
-        page: 2,
-      )).future,
-    );
-
-    expect(results.results.single.title, 'Test Song');
+    final provider = searchTracksProvider((
+      query: 'Coldplay',
+      ordering: TrackOrdering.titleAscending,
+      page: 2,
+    ));
+    final subscription = container.listen(provider, (_, _) {});
+    try {
+      final results = await container.read(provider.future);
+      expect(results.results.single.title, 'Test Song');
+    } finally {
+      subscription.close();
+    }
 
     expect(capturedRequest?.queryParameters['q'], 'Coldplay');
     expect(capturedRequest?.queryParameters['ordering'], 'title');

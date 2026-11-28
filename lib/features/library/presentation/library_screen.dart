@@ -158,7 +158,9 @@ class _FavoritesTab extends ConsumerWidget {
       data: (result) => RefreshIndicator(
         onRefresh: () async {
           try {
-            final refreshFuture = ref.refresh(playlistsProvider(page).future);
+            final refreshFuture = ref.refresh(
+              favoriteTracksProvider(page).future,
+            );
             await refreshFuture;
           } catch (_) {
             // The provider displays the error state.
@@ -256,9 +258,7 @@ class _PlaylistsTab extends ConsumerWidget {
       data: (result) => RefreshIndicator(
         onRefresh: () async {
           try {
-            final refreshFuture = ref.refresh(
-              favoriteTracksProvider(page).future,
-            );
+            final refreshFuture = ref.refresh(playlistsProvider(page).future);
             await refreshFuture;
           } catch (_) {
             // The provider displays the error state.

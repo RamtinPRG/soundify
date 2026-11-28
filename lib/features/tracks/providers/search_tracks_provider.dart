@@ -5,8 +5,8 @@ import '../data/repositories/tracks_repository.dart';
 
 typedef SearchTracksArgs = ({String query, TrackOrdering ordering, int page});
 
-final searchTracksProvider =
-    FutureProvider.family<PaginatedTracks, SearchTracksArgs>((ref, args) async {
+final searchTracksProvider = FutureProvider.autoDispose
+    .family<PaginatedTracks, SearchTracksArgs>((ref, args) async {
       final repository = ref.watch(tracksRepositoryProvider);
 
       return repository.getTracks(
