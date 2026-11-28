@@ -2,17 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/auth/session_controller.dart';
-import '../../../features/auth/data/auth_repository.dart';
 import '../../tracks/data/models/paginated_tracks.dart';
 import '../../tracks/data/models/track.dart';
 import '../../tracks/presentation/track_formatters.dart';
 import '../../tracks/presentation/widgets/track_artwork.dart';
 import '../../tracks/providers/tracks_providers.dart';
-import '../../favorites/providers/favorites_providers.dart';
-import '../../tracks/providers/search_tracks_provider.dart';
-import '../../playlists/providers/playlists_providers.dart';
-import '../../player/data/playback_controller.dart';
+
+import 'package:soundify/core/auth/logout_action.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -26,36 +22,6 @@ class HomeScreen extends ConsumerWidget {
     } catch (_) {
       // Provider errors are displayed in their respective
       // sections, including the retry button.
-    }
-  }
-
-  Future<void> _logout(BuildContext context, WidgetRef ref) async {
-    final repository = ref.read(authRepositoryProvider);
-    final session = ref.read(sessionControllerProvider);
-    final container = ProviderScope.containerOf(context, listen: false);
-    await ref.read(playbackControllerProvider).stop();
-
-    try {
-      await repository.logout();
-    } catch (_) {
-      // Local logout should still work when offline.
-    }
-
-    try {
-      await session.logout();
-      container.invalidate(favoriteTracksProvider);
-      container.invalidate(trackDetailsProvider);
-      container.invalidate(latestTracksProvider);
-      container.invalidate(featuredTracksProvider);
-      container.invalidate(searchTracksProvider);
-      container.invalidate(playlistsProvider);
-      container.invalidate(playlistDetailsProvider);
-    } catch (_) {
-      if (!context.mounted) return;
-
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('خروج از حساب انجام نشد')));
     }
   }
 
@@ -73,6 +39,13 @@ class HomeScreen extends ConsumerWidget {
         title: const Text('Soundify'),
         actions: [
           IconButton(
+            tooltip: 'پروفایل کاربری',
+            icon: const Icon(Icons.account_circle_outlined, size: 28),
+            onPressed: () {
+              context.push('/profile');
+            },
+          ),
+          IconButton(
             tooltip: 'تنظیمات امنیتی',
             icon: const Icon(Icons.security),
             onPressed: () => context.push('/security'),
@@ -80,7 +53,7 @@ class HomeScreen extends ConsumerWidget {
           IconButton(
             tooltip: 'خروج از حساب',
             icon: const Icon(Icons.logout),
-            onPressed: () => _logout(context, ref),
+            onPressed: () => logoutCurrentUser(context, ref),
           ),
         ],
       ),

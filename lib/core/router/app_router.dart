@@ -31,6 +31,8 @@ import '../../features/player/presentation/now_playing_screen.dart';
 import '../../features/onboarding/providers/onboarding_controller.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 
+import '../../features/profile/presentation/profile_screen.dart';
+
 final appRouterProvider = Provider<GoRouter>((ref) {
   final session = ref.read(sessionControllerProvider);
   final onboarding = ref.watch(onboardingControllerProvider);
@@ -204,6 +206,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/onboarding',
         builder: (context, state) => const OnboardingScreen(),
+      ),
+
+      GoRoute(
+        path: '/profile',
+        builder: (context, state) => const ProfileScreen(),
       ),
     ],
   );
