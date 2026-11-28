@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../providers/onboarding_controller.dart';
 
+import 'package:soundify/core/widgets/soundify_logo.dart';
+
 class _OnboardingSlide {
   const _OnboardingSlide({
     required this.icon,
@@ -118,7 +120,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Soundify', style: theme.textTheme.titleLarge),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const SoundifyLogo(size: 36, showName: false),
+
+                          const SizedBox(width: 4),
+
+                          Text('Soundify', style: theme.textTheme.titleLarge),
+                        ],
+                      ),
 
                       TextButton(
                         onPressed: enabled ? _finish : null,
