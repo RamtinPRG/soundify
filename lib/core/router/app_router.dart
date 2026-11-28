@@ -33,6 +33,9 @@ import '../../features/onboarding/presentation/onboarding_screen.dart';
 
 import '../../features/profile/presentation/profile_screen.dart';
 
+import 'package:soundify/features/tracks/data/models/music_category.dart';
+import 'package:soundify/features/tracks/presentation/category_tracks_screen.dart';
+
 final appRouterProvider = Provider<GoRouter>((ref) {
   final session = ref.read(sessionControllerProvider);
   final onboarding = ref.watch(onboardingControllerProvider);
@@ -211,6 +214,27 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/profile',
         builder: (context, state) => const ProfileScreen(),
+      ),
+
+      GoRoute(
+        path: '/catalog/:category',
+        builder: (context, state) {
+          final category = MusicCategory.fromSlug(
+            state.pathParameters['category'],
+          );
+
+          if (category == null) {
+            return Scaffold(
+              appBar: AppBar(),
+              body: const Center(child: Text('دسته‌بندی موردنظر یافت نشد')),
+            );
+          }
+
+          return CategoryTracksScreen(
+            key: ValueKey(category),
+            category: category,
+          );
+        },
       ),
     ],
   );

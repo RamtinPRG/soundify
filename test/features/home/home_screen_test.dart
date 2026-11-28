@@ -43,6 +43,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Featured Song'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Recent Song'),
+      250,
+      scrollable: find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+
+    await tester.pumpAndSettle();
+
     expect(find.text('Recent Song'), findsOneWidget);
     expect(find.text('4:05'), findsOneWidget);
   });
@@ -65,6 +78,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('هنوز آهنگ منتخبی وجود ندارد'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('هنوز آهنگی در فهرست نیست'),
+      250,
+      scrollable: find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+
+    await tester.pumpAndSettle();
 
     expect(find.text('هنوز آهنگی در فهرست نیست'), findsOneWidget);
   });

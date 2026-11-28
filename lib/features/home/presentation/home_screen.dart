@@ -7,6 +7,7 @@ import '../../tracks/data/models/track.dart';
 import '../../tracks/presentation/track_formatters.dart';
 import '../../tracks/presentation/widgets/track_artwork.dart';
 import '../../tracks/providers/tracks_providers.dart';
+import '../../tracks/presentation/widgets/music_categories.dart';
 
 import 'package:soundify/core/auth/logout_action.dart';
 
@@ -120,6 +121,13 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
+              ),
+            ),
+
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+                child: MusicCategories(),
               ),
             ),
 
