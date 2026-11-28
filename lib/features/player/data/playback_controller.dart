@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 
 import '../../tracks/data/models/track.dart';
 import 'track_stream_url.dart';
@@ -118,6 +119,36 @@ class PlaybackController extends ChangeNotifier {
     }
   }
 
+  Uri? _artworkUri(String? url) {
+    if (url == null || url.trim().isEmpty) {
+      return null;
+    }
+
+    final uri = Uri.tryParse(url.trim());
+
+    if (uri == null || !uri.hasAuthority || uri.scheme != 'https') {
+      return null;
+    }
+
+    return uri;
+  }
+
+  AudioSource _createAudioSource(Track track) {
+    final streamUri = Uri.parse(trackStreamUrl(track.id));
+
+    return AudioSource.uri(
+      streamUri,
+      tag: MediaItem(
+        id: track.id,
+        title: track.title ?? 'بدون عنوان',
+        artist: track.artist ?? 'هنرمند نامشخص',
+        album: track.album,
+        duration: track.duration,
+        artUri: _artworkUri(track.coverUrl),
+      ),
+    );
+  }
+
   // Play a single track, preserving the existing
   // queue when resuming the current track.
   Future<void> play(Track track) async {
@@ -147,11 +178,7 @@ class PlaybackController extends ChangeNotifier {
     );
 
     // Validate all IDs before changing the player.
-    final sources = <AudioSource>[];
-
-    for (final track in tracks) {
-      sources.add(AudioSource.uri(Uri.parse(trackStreamUrl(track.id))));
-    }
+    final sources = tracks.map(_createAudioSource).toList(growable: false);
 
     final generation = ++_generation;
 
