@@ -11,10 +11,20 @@ void main() async {
 
   await JustAudioBackground.init(
     androidNotificationChannelId: 'soundify.channel.audio',
-    androidNotificationChannelName: 'Soundify Playback',
-    androidNotificationChannelDescription: 'Music playback controls',
+    androidNotificationChannelName: 'پخش موسیقی',
+    androidNotificationChannelDescription: 'کنترل پخش موسیقی در Soundify',
+
+    androidNotificationIcon: 'drawable/ic_stat_soundify',
+
     androidNotificationOngoing: true,
+    androidNotificationClickStartsActivity: true,
+    androidShowNotificationBadge: false,
+
+    preloadArtwork: true,
+    artDownscaleWidth: 512,
+    artDownscaleHeight: 512,
   );
+
   SafeDevice.init(const SafeDeviceConfig(mockLocationCheckEnabled: false));
 
   runApp(const ProviderScope(child: SoundifyApp()));
