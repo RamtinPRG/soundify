@@ -10,7 +10,13 @@ import 'track_stream_url.dart';
 
 class PlaybackController extends ChangeNotifier {
   PlaybackController({AudioPlayer? player})
-    : _player = player ?? AudioPlayer() {
+    : _player =
+          player ??
+          AudioPlayer(
+            handleInterruptions: true,
+            handleAudioSessionActivation: true,
+            androidApplyAudioAttributes: true,
+          ) {
     _stateSubscription = _player.playerStateStream.listen((_) => _notify());
 
     _positionSubscription = _player.positionStream.listen((position) {
