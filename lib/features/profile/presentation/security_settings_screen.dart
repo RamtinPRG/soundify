@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/auth/session_controller.dart';
 import '../../../core/security/device_security_service.dart';
+import '../../player/presentation/widgets/mini_player.dart';
 
 class SecuritySettingsScreen extends ConsumerStatefulWidget {
   const SecuritySettingsScreen({super.key});
@@ -119,6 +120,7 @@ class _SecuritySettingsScreenState
 
     return Scaffold(
       appBar: AppBar(title: const Text('تنظیمات امنیتی')),
+      bottomNavigationBar: const MiniPlayer(respectBottomInset: true),
       body: AnimatedBuilder(
         animation: session,
         builder: (context, child) {

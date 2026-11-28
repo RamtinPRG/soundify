@@ -7,9 +7,15 @@ import 'package:soundify/features/playlists/data/models/playlist_detail.dart';
 import 'package:soundify/features/playlists/presentation/playlist_details_screen.dart';
 import 'package:soundify/features/playlists/providers/playlists_providers.dart';
 import 'package:soundify/features/tracks/data/models/track.dart';
+import 'package:soundify/features/player/data/playback_controller.dart';
+
+import '../../../support/test_playback_controller.dart';
 
 void main() {
   testWidgets('Displays playlist details and tracks', (tester) async {
+    final playback = TestPlaybackController();
+
+    addTearDown(playback.dispose);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -34,6 +40,7 @@ void main() {
               ],
             ),
           ),
+          playbackControllerProvider.overrideWithValue(playback),
         ],
         child: const MaterialApp(home: PlaylistDetailsScreen(playlistId: 7)),
       ),

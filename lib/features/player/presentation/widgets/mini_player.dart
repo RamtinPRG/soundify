@@ -8,7 +8,9 @@ import '../../../tracks/presentation/widgets/track_artwork.dart';
 import '../../data/playback_controller.dart';
 
 class MiniPlayer extends ConsumerWidget {
-  const MiniPlayer({super.key});
+  const MiniPlayer({super.key, this.respectBottomInset = false});
+
+  final bool respectBottomInset;
 
   Future<void> _togglePlayback(PlaybackController controller) async {
     if (controller.isBusy) return;
@@ -54,7 +56,7 @@ class MiniPlayer extends ConsumerWidget {
             ? (positionMs / durationMs).clamp(0.0, 1.0).toDouble()
             : 0.0;
 
-        return Padding(
+        final content = Padding(
           padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
           child: Material(
             key: const ValueKey('mini-player'),
@@ -176,6 +178,10 @@ class MiniPlayer extends ConsumerWidget {
             ),
           ),
         );
+
+        return respectBottomInset
+            ? SafeArea(top: false, child: content)
+            : content;
       },
     );
   }

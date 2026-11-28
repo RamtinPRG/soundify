@@ -8,6 +8,7 @@ import 'track_formatters.dart';
 import 'widgets/track_artwork.dart';
 import '../../playlists/presentation/widgets/add_to_playlist_sheet.dart';
 import '../../player/presentation/widgets/track_play_button.dart';
+import '../../player/presentation/widgets/mini_player.dart';
 
 class TrackDetailsScreen extends ConsumerWidget {
   const TrackDetailsScreen({super.key, required this.id});
@@ -20,6 +21,7 @@ class TrackDetailsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('جزئیات آهنگ')),
+      bottomNavigationBar: const MiniPlayer(respectBottomInset: true),
       body: details.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => Center(

@@ -8,6 +8,7 @@ import '../../tracks/presentation/widgets/track_artwork.dart';
 import 'widgets/playlist_management_actions.dart';
 import 'widgets/remove_from_playlist_button.dart';
 import '../../player/data/playback_controller.dart';
+import '../../player/presentation/widgets/mini_player.dart';
 
 class PlaylistDetailsScreen extends ConsumerWidget {
   const PlaylistDetailsScreen({super.key, required this.playlistId});
@@ -20,6 +21,7 @@ class PlaylistDetailsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('جزئیات پلی‌لیست')),
+      bottomNavigationBar: const MiniPlayer(respectBottomInset: true),
       body: details.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => Center(
