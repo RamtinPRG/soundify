@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../playlists/providers/playlists_providers.dart';
 import '../../../tracks/data/models/track.dart';
+import '../../../tracks/providers/category_tracks_provider.dart';
 import '../../../tracks/providers/tracks_providers.dart';
 import '../../../tracks/providers/search_tracks_provider.dart';
 import '../../data/favorites_repository.dart';
@@ -40,29 +42,34 @@ class _FavoriteButtonState extends ConsumerState<FavoriteButton> {
     if (_busy || _isFavorite == null) return;
 
     final wasFavorite = _isFavorite!;
+    final trackId = widget.track.id;
     final repository = ref.read(favoritesRepositoryProvider);
 
     setState(() => _busy = true);
 
     try {
       if (wasFavorite) {
-        await repository.removeFavorite(widget.track.id);
+        await repository.removeFavorite(trackId);
       } else {
-        await repository.addFavorite(widget.track.id);
+        await repository.addFavorite(trackId);
       }
 
       if (!mounted) return;
 
-      setState(() {
-        _isFavorite = !wasFavorite;
-      });
+      if (widget.track.id == trackId) {
+        setState(() {
+          _isFavorite = !wasFavorite;
+        });
+      }
 
       // Refresh data that may contain this track.
-      ref.invalidate(trackDetailsProvider(widget.track.id));
+      ref.invalidate(trackDetailsProvider(trackId));
       ref.invalidate(latestTracksProvider);
       ref.invalidate(featuredTracksProvider);
       ref.invalidate(searchTracksProvider);
       ref.invalidate(favoriteTracksProvider);
+      ref.invalidate(categoryTracksProvider);
+      ref.invalidate(playlistDetailsProvider);
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

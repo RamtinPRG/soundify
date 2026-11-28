@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
@@ -33,6 +34,7 @@ class AuthRepository {
   }
 
   Future<void> login({required String email, required String password}) async {
+    final generation = _tokens.generation;
     final response = await _api.post(
       '/auth/login',
       data: {'email': email, 'password': password},
@@ -54,16 +56,30 @@ class AuthRepository {
       throw const FormatException('Missing access or refresh token');
     }
 
-    await _tokens.saveTokens(
+    final saved = await _tokens.saveLoginIfCurrent(
+      generation: generation,
       accessToken: accessToken,
       refreshToken: refreshToken,
     );
+    if (!saved) throw StateError('Authentication session changed');
   }
 
-  Future<void> logout() async {
-    final refreshToken = await _tokens.getRefreshToken();
+  Future<void> logout(SessionTokens tokens) async {
+    final access = tokens.access;
+    if (access == null || access.isEmpty) return;
 
-    await _api.post('/auth/logout', data: {'refresh': ?refreshToken});
+    // Revoke only the captured old credentials. Never use the shared
+    // interceptor, which may already belong to a different account.
+    final dio = createDio();
+    try {
+      await dio.post<dynamic>(
+        '/auth/logout',
+        data: {'refresh': ?tokens.refresh},
+        options: Options(headers: {'Authorization': 'Bearer $access'}),
+      );
+    } finally {
+      dio.close();
+    }
   }
 
   Future<int> requestVerificationOtp({required String email}) async {

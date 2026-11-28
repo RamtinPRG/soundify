@@ -20,7 +20,7 @@ final featuredTracksProvider = FutureProvider<PaginatedTracks>((ref) async {
   return repository.getFeaturedTracks(page: 1, pageSize: 20);
 });
 
-final trackDetailsProvider = FutureProvider.family<Track, String>((
+final trackDetailsProvider = FutureProvider.autoDispose.family<Track, String>((
   ref,
   id,
 ) async {

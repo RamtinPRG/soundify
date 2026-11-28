@@ -44,4 +44,61 @@ void main() {
 
     api.close();
   });
+
+  test('PATCH errors become ApiException', () async {
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.com'));
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          expect(options.method, 'PATCH');
+          handler.reject(
+            DioException(
+              requestOptions: options,
+              response: Response(requestOptions: options, statusCode: 403),
+              type: DioExceptionType.badResponse,
+            ),
+          );
+        },
+      ),
+    );
+    final api = ApiClient(dio: dio);
+    addTearDown(api.close);
+
+    await expectLater(
+      api.patch('/playlists/1', data: {'name': 'Updated'}),
+      throwsA(
+        isA<ApiException>().having(
+          (error) => error.statusCode,
+          'statusCode',
+          403,
+        ),
+      ),
+    );
+  });
+
+  test('PATCH forwards its body and query parameters', () async {
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.com'));
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          expect(options.method, 'PATCH');
+          expect(options.path, '/playlists/1');
+          expect(options.data, {'name': 'Updated'});
+          expect(options.queryParameters, {'example': 'value'});
+          handler.resolve(
+            Response<dynamic>(requestOptions: options, statusCode: 200),
+          );
+        },
+      ),
+    );
+    final api = ApiClient(dio: dio);
+    addTearDown(api.close);
+
+    final response = await api.patch(
+      '/playlists/1',
+      data: {'name': 'Updated'},
+      queryParameters: {'example': 'value'},
+    );
+    expect(response.statusCode, 200);
+  });
 }

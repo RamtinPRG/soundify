@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import 'api_exception.dart';
 import '../storage/token_storage.dart';
@@ -16,14 +17,23 @@ Dio createDio() {
     ),
   );
 
-  // Log requests during development only.
-  if (!const bool.fromEnvironment('dart.vm.product')) {
+  // Debug-only metadata. Never log URLs, headers, bodies, or raw errors.
+  if (kDebugMode) {
     dio.interceptors.add(
-      LogInterceptor(
-        requestHeader: false,
-        responseHeader: false,
-        requestBody: false,
-        responseBody: false,
+      InterceptorsWrapper(
+        onResponse: (response, handler) {
+          debugPrint(
+            'HTTP ${response.requestOptions.method} ${response.statusCode}',
+          );
+          handler.next(response);
+        },
+        onError: (error, handler) {
+          debugPrint(
+            'HTTP ${error.requestOptions.method} '
+            '${error.response?.statusCode ?? error.type.name}',
+          );
+          handler.next(error);
+        },
       ),
     );
   }
@@ -90,12 +100,16 @@ class ApiClient {
     String path, {
     Object? data,
     Map<String, dynamic>? queryParameters,
-  }) {
-    return _dio.patch<dynamic>(
-      path,
-      data: data,
-      queryParameters: queryParameters,
-    );
+  }) async {
+    try {
+      return await _dio.patch<dynamic>(
+        path,
+        data: data,
+        queryParameters: queryParameters,
+      );
+    } on DioException catch (error) {
+      throw ApiException.fromDio(error);
+    }
   }
 
   void close() {

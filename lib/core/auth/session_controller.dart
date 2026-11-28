@@ -56,8 +56,13 @@ class SessionController extends ChangeNotifier {
   }
 
   Future<void> signedIn() async {
-    _biometricsEnabled = await _storage.isBiometricEnabled();
-
+    final generation = _storage.generation;
+    final token = await _storage.getAccessToken();
+    final biometricEnabled = await _storage.isBiometricEnabled();
+    if (!_storage.isCurrent(generation) || token == null || token.isEmpty) {
+      return;
+    }
+    _biometricsEnabled = biometricEnabled;
     _updateStatus(SessionStatus.authenticated);
   }
 
@@ -106,11 +111,14 @@ class SessionController extends ChangeNotifier {
     return true;
   }
 
-  Future<void> logout() async {
-    await _storage.clearTokens();
-
-    _biometricsEnabled = false;
-    _updateStatus(SessionStatus.unauthenticated);
+  Future<SessionTokens> logout() async {
+    final clearing = _storage.endSession();
+    final generation = _storage.generation;
+    try {
+      return await clearing;
+    } finally {
+      if (_storage.isCurrent(generation)) sessionExpired();
+    }
   }
 
   void sessionExpired() {
@@ -119,10 +127,16 @@ class SessionController extends ChangeNotifier {
   }
 
   Future<void> usePasswordInstead() async {
-    await _storage.clearSessionTokens();
-
-    // Preserve the biometric preference.
-    _updateStatus(SessionStatus.unauthenticated);
+    final clearing = _storage.clearSessionTokens();
+    final generation = _storage.generation;
+    try {
+      await clearing;
+    } finally {
+      if (_storage.isCurrent(generation)) {
+        // Preserve the biometric preference.
+        _updateStatus(SessionStatus.unauthenticated);
+      }
+    }
   }
 }
 

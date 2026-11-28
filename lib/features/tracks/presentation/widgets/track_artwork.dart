@@ -20,9 +20,7 @@ class TrackArtwork extends StatelessWidget {
     final uri = url == null ? null : Uri.tryParse(url);
 
     final validUrl =
-        uri != null &&
-        (uri.scheme == 'https' || uri.scheme == 'http') &&
-        uri.hasAuthority;
+        uri != null && uri.scheme == 'https' && uri.host.isNotEmpty;
 
     Widget placeholder() {
       return ColoredBox(
