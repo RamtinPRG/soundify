@@ -13,6 +13,7 @@ import '../../../core/widgets/soundify_state_view.dart';
 import '../../tracks/data/models/track.dart';
 import '../../tracks/presentation/widgets/soundify_track_tile.dart';
 import '../data/playback_controller.dart';
+import 'widgets/artwork_backdrop.dart';
 import 'widgets/now_playing_header.dart';
 import 'widgets/playback_controls.dart';
 import 'widgets/playback_equalizer.dart';
@@ -23,97 +24,100 @@ class NowPlayingScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.watch(playbackControllerProvider);
-    final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: SoundifyAppBar(context: context, title: 'در حال پخش'),
       body: SafeArea(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [colors.surfaceContainerHigh, colors.surface],
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Positioned.fill(
+              child: ListenableBuilder(
+                listenable: controller,
+                builder: (context, child) => ArtworkBackdrop(
+                  coverUrl: controller.currentTrack?.coverUrl,
+                ),
+              ),
             ),
-          ),
-          child: SoundifyContentWidth(
-            maxWidth: SoundifySizing.playerContentMaxWidth,
-            child: ListenableBuilder(
-              listenable: controller,
-              builder: (context, child) {
-                final track = controller.currentTrack;
-                if (track == null) {
-                  return const Center(
-                    child: SingleChildScrollView(
-                      child: SoundifyEmptyState(
-                        title: 'هیچ آهنگی در حال پخش نیست',
-                        description:
-                            'برای شروع، یک آهنگ یا پلی‌لیست انتخاب کنید.',
-                      ),
-                    ),
-                  );
-                }
-                final current = toPersianDigits(
-                  ((controller.currentIndex ?? 0) + 1).toString(),
-                );
-                final total = toPersianDigits(
-                  controller.queue.length.toString(),
-                );
-                return CustomScrollView(
-                  key: const PageStorageKey('now-playing-scroll'),
-                  slivers: [
-                    SliverToBoxAdapter(
-                      child: _PlayerComposition(
-                        track: track,
-                        controller: controller,
-                      ),
-                    ),
-                    SliverPadding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: SoundifySpacing.md,
-                      ),
-                      sliver: SliverToBoxAdapter(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            const Divider(),
-                            const SizedBox(height: SoundifySpacing.md),
-                            SoundifySectionHeader(
-                              title: 'صف پخش',
-                              subtitle: '$current از $total',
-                            ),
-                            const SizedBox(height: SoundifySpacing.xs),
-                          ],
+            SoundifyContentWidth(
+              maxWidth: SoundifySizing.playerContentMaxWidth,
+              child: ListenableBuilder(
+                listenable: controller,
+                builder: (context, child) {
+                  final track = controller.currentTrack;
+                  if (track == null) {
+                    return const Center(
+                      child: SingleChildScrollView(
+                        child: SoundifyEmptyState(
+                          title: 'هیچ آهنگی در حال پخش نیست',
+                          description:
+                              'برای شروع، یک آهنگ یا پلی‌لیست انتخاب کنید.',
                         ),
                       ),
-                    ),
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(
-                        SoundifySpacing.md,
-                        0,
-                        SoundifySpacing.md,
-                        SoundifySpacing.lg,
+                    );
+                  }
+                  final current = toPersianDigits(
+                    ((controller.currentIndex ?? 0) + 1).toString(),
+                  );
+                  final total = toPersianDigits(
+                    controller.queue.length.toString(),
+                  );
+                  return CustomScrollView(
+                    key: const PageStorageKey('now-playing-scroll'),
+                    slivers: [
+                      SliverToBoxAdapter(
+                        child: _PlayerComposition(
+                          track: track,
+                          controller: controller,
+                        ),
                       ),
-                      sliver: SliverList.builder(
-                        itemCount: controller.queue.length,
-                        itemBuilder: (context, index) {
-                          return SoundifyTrackTile(
-                            key: ValueKey('queue-item-$index'),
-                            track: controller.queue[index],
-                            selected: index == controller.currentIndex,
-                            isPlaying: controller.isPlaying,
-                            onTap: controller.isBusy
-                                ? null
-                                : () => unawaited(controller.jumpTo(index)),
-                          );
-                        },
+                      SliverPadding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: SoundifySpacing.md,
+                        ),
+                        sliver: SliverToBoxAdapter(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const Divider(),
+                              const SizedBox(height: SoundifySpacing.md),
+                              SoundifySectionHeader(
+                                title: 'صف پخش',
+                                subtitle: '$current از $total',
+                              ),
+                              const SizedBox(height: SoundifySpacing.xs),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
-                );
-              },
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(
+                          SoundifySpacing.md,
+                          0,
+                          SoundifySpacing.md,
+                          SoundifySpacing.lg,
+                        ),
+                        sliver: SliverList.builder(
+                          itemCount: controller.queue.length,
+                          itemBuilder: (context, index) {
+                            return SoundifyTrackTile(
+                              key: ValueKey('queue-item-$index'),
+                              track: controller.queue[index],
+                              selected: index == controller.currentIndex,
+                              isPlaying: controller.isPlaying,
+                              onTap: controller.isBusy
+                                  ? null
+                                  : () => unawaited(controller.jumpTo(index)),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
