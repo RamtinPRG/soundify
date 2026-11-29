@@ -11,14 +11,13 @@ import 'package:soundify/core/widgets/soundify_pagination.dart';
 import 'package:soundify/core/widgets/soundify_section_header.dart';
 import 'package:soundify/core/widgets/soundify_skeleton.dart';
 import 'package:soundify/core/widgets/soundify_state_view.dart';
-import 'package:soundify/core/widgets/soundify_forward_chevron.dart';
 
 import '../../favorites/presentation/favorites_tab.dart';
 import 'widgets/library_count.dart';
-import '../../playlists/data/models/playlist.dart';
 import '../../playlists/providers/playlists_providers.dart';
 import '../../playlists/data/repositories/playlists_repository.dart';
 import '../../playlists/presentation/widgets/playlist_form_dialog.dart';
+import '../../playlists/presentation/widgets/playlist_tile.dart';
 
 class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({super.key});
@@ -201,7 +200,13 @@ class _PlaylistsTab extends ConsumerWidget {
               ),
 
             for (final playlist in result.results)
-              _PlaylistTile(playlist: playlist),
+              Padding(
+                padding: const EdgeInsets.only(bottom: SoundifySpacing.xs),
+                child: PlaylistTile(
+                  playlist: playlist,
+                  onTap: () => context.push('/playlists/${playlist.id}'),
+                ),
+              ),
 
             const SizedBox(height: 16),
 
@@ -212,45 +217,6 @@ class _PlaylistsTab extends ConsumerWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _PlaylistTile extends StatelessWidget {
-  const _PlaylistTile({required this.playlist});
-
-  final Playlist playlist;
-
-  @override
-  Widget build(BuildContext context) {
-    final trackCount = playlist.trackCount;
-
-    final countText = trackCount == null
-        ? 'تعداد آهنگ نامشخص'
-        : '$trackCount آهنگ';
-
-    final description = playlist.description?.trim();
-
-    return Card(
-      child: ListTile(
-        leading: const Icon(Icons.queue_music, size: 32),
-        title: Text(
-          playlist.name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        subtitle: Text(
-          description == null || description.isEmpty
-              ? countText
-              : '$countText • $description',
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        trailing: const SoundifyForwardChevron(),
-        onTap: () {
-          context.push('/playlists/${playlist.id}');
-        },
       ),
     );
   }
