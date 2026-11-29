@@ -1,12 +1,17 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:soundify/core/design_system/spacing.dart';
+import 'package:soundify/core/design_system/text_formatters.dart';
+import 'package:soundify/core/design_system/typography.dart';
+import 'package:soundify/core/widgets/soundify_app_bar.dart';
+import 'package:soundify/core/widgets/soundify_auth_header.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../data/auth_repository.dart';
+import 'widgets/auth_code_field.dart';
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -87,10 +92,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   // Allows recovery when the user already has a code
   // from a previous session.
   void _alreadyHaveCode() {
+    if (_loading) return;
     if (!(_emailFormKey.currentState?.validate() ?? false)) {
       return;
     }
 
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       _codeRequested = true;
       _error = null;
@@ -104,6 +111,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       return;
     }
 
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       _loading = true;
       _error = null;
@@ -158,10 +166,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   }
 
   Future<void> _confirmReset() async {
+    if (_loading || _completed) return;
     if (!(_resetFormKey.currentState?.validate() ?? false)) {
       return;
     }
 
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       _loading = true;
       _error = null;
@@ -179,8 +189,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       if (!mounted) return;
 
       _timer?.cancel();
+      _codeController.clear();
+      _passwordController.clear();
+      _confirmController.clear();
 
       setState(() {
+        _showPassword = false;
         _completed = true;
         _secondsRemaining = 0;
       });
@@ -215,6 +229,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
     setState(() {
       _codeRequested = false;
+      _showPassword = false;
       _secondsRemaining = 0;
       _error = null;
     });
@@ -238,6 +253,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             enabled: !_loading,
             keyboardType: TextInputType.emailAddress,
             textDirection: TextDirection.ltr,
+            textInputAction: TextInputAction.done,
+            autocorrect: false,
+            enableSuggestions: false,
+            onFieldSubmitted: (_) => _requestCode(),
             autofillHints: const [AutofillHints.email],
             decoration: const InputDecoration(
               labelText: 'ایمیل',
@@ -283,6 +302,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
         SelectableText(
           _emailController.text.trim(),
+          textDirection: TextDirection.ltr,
           textAlign: TextAlign.center,
         ),
 
@@ -293,26 +313,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextFormField(
+              AuthCodeField(
                 controller: _codeController,
                 enabled: !_loading,
-                keyboardType: TextInputType.number,
-                textDirection: TextDirection.ltr,
-                textAlign: TextAlign.center,
-                maxLength: 6,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(
-                  labelText: 'کد بازیابی',
-                  hintText: '123456',
-                  counterText: '',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (value) {
-                  if (!RegExp(r'^\d{6}$').hasMatch(value?.trim() ?? '')) {
-                    return 'کد باید ۶ رقم باشد';
-                  }
-                  return null;
-                },
+                label: 'کد بازیابی',
               ),
 
               const SizedBox(height: 16),
@@ -321,16 +325,21 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 controller: _passwordController,
                 enabled: !_loading,
                 obscureText: !_showPassword,
+                textDirection: TextDirection.ltr,
+                textInputAction: TextInputAction.next,
+                autocorrect: false,
+                enableSuggestions: false,
                 autofillHints: const [AutofillHints.newPassword],
                 decoration: InputDecoration(
                   labelText: 'رمز عبور جدید',
                   prefixIcon: const Icon(Icons.lock_outline),
                   border: const OutlineInputBorder(),
                   suffixIcon: IconButton(
+                    tooltip: _showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور',
                     icon: Icon(
                       _showPassword ? Icons.visibility_off : Icons.visibility,
                     ),
-                    onPressed: () {
+                    onPressed: _loading ? null : () {
                       setState(() {
                         _showPassword = !_showPassword;
                       });
@@ -351,6 +360,11 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 controller: _confirmController,
                 enabled: !_loading,
                 obscureText: !_showPassword,
+                textDirection: TextDirection.ltr,
+                textInputAction: TextInputAction.done,
+                autocorrect: false,
+                enableSuggestions: false,
+                onFieldSubmitted: (_) => _confirmReset(),
                 decoration: const InputDecoration(
                   labelText: 'تکرار رمز عبور جدید',
                   prefixIcon: Icon(Icons.lock_reset),
@@ -384,7 +398,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           onPressed: _loading || _secondsRemaining > 0 ? null : _requestCode,
           child: Text(
             _secondsRemaining > 0
-                ? 'ارسال مجدد تا $_secondsRemaining ثانیه'
+                ? 'ارسال مجدد تا ${toPersianDigits(_secondsRemaining.toString())} ثانیه'
                 : 'ارسال مجدد کد',
           ),
         ),
@@ -412,10 +426,6 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Icon(Icons.check_circle_outline, size: 64, color: Colors.green),
-
-        const SizedBox(height: 20),
-
         const Text(
           'رمز عبور شما با موفقیت تغییر کرد.',
           textAlign: TextAlign.center,
@@ -434,7 +444,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('بازیابی رمز عبور')),
+      appBar: SoundifyAppBar(context: context, title: 'بازیابی رمز عبور'),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -443,17 +453,21 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(Icons.lock_reset, size: 64),
-
-                const SizedBox(height: 24),
-
-                Text(
-                  _completed ? 'رمز عبور تغییر کرد' : 'فراموشی رمز عبور',
-                  style: Theme.of(context).textTheme.headlineMedium,
-                  textAlign: TextAlign.center,
+                SoundifyAuthHeader(
+                  title: _completed ? 'رمز عبور تغییر کرد' : 'فراموشی رمز عبور',
+                  icon: _completed ? Icons.check_circle_outline : Icons.lock_reset,
                 ),
-
-                const SizedBox(height: 32),
+                if (!_completed) ...[
+                  const SizedBox(height: SoundifySpacing.md),
+                  Text(
+                    _codeRequested ? 'مرحله ۲ از ۲ · رمز جدید' : 'مرحله ۱ از ۲ · ایمیل',
+                    style: SoundifyTypography.bodySmall.copyWith(
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+                const SizedBox(height: SoundifySpacing.lg),
 
                 if (_completed)
                   _buildCompletedStep()
