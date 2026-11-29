@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/auth/session_cleanup.dart';
+import 'core/design_system/soundify_theme.dart';
 import 'core/router/app_router.dart';
 
 class SoundifyApp extends ConsumerWidget {
@@ -19,13 +20,7 @@ class SoundifyApp extends ConsumerWidget {
       locale: const Locale('fa'),
       supportedLocales: const [Locale('fa')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.deepPurple,
-          brightness: Brightness.dark,
-        ),
-        useMaterial3: true,
-      ),
+      theme: SoundifyTheme.dark,
     );
   }
 }
