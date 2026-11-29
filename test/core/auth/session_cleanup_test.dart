@@ -7,6 +7,8 @@ import 'package:soundify/core/auth/session_controller.dart';
 import 'package:soundify/core/storage/token_storage.dart';
 import 'package:soundify/features/favorites/providers/favorites_providers.dart';
 import 'package:soundify/features/player/data/playback_controller.dart';
+import 'package:soundify/features/search/presentation/artist_search_provider.dart';
+import 'package:soundify/features/tracks/data/repositories/tracks_repository.dart';
 import 'package:soundify/features/tracks/data/models/paginated_tracks.dart';
 import 'package:soundify/features/tracks/data/models/track.dart';
 import 'package:soundify/features/tracks/providers/tracks_providers.dart';
@@ -36,6 +38,7 @@ void main() {
       var account = 'a';
       var featuredFetches = 0;
       var favoritesFetches = 0;
+      var artistFetches = 0;
       PaginatedTracks dataForAccount() => PaginatedTracks(
         results: session.status == SessionStatus.authenticated
             ? [Track(id: account)]
@@ -51,6 +54,10 @@ void main() {
             featuredFetches++;
             return dataForAccount();
           }),
+          artistSearchTracksProvider.overrideWith((ref, args) async {
+            artistFetches++;
+            return dataForAccount();
+          }),
           favoriteTracksProvider.overrideWith((ref, page) async {
             favoritesFetches++;
             return dataForAccount();
@@ -64,6 +71,14 @@ void main() {
       });
       container.read(sessionCleanupProvider);
       final favoritePage = favoriteTracksProvider(1);
+      final artistResults = artistSearchTracksProvider((
+        query: 'song',
+        artist: 'artist',
+        ordering: TrackOrdering.newest,
+        page: 1,
+      ));
+      final artistSubscription = container.listen(artistResults, (_, _) {});
+      addTearDown(artistSubscription.close);
       final featuredSubscription = container.listen(
         featuredTracksProvider,
         (_, _) {},
@@ -80,6 +95,7 @@ void main() {
         (await container.read(favoritePage.future)).results.single.id,
         'a',
       );
+      expect((await container.read(artistResults.future)).results.single.id, 'a');
       expect(playback.isPlaying, isTrue);
 
       if (automatic) {
@@ -99,6 +115,7 @@ void main() {
         isEmpty,
       );
       expect((await container.read(favoritePage.future)).results, isEmpty);
+      expect((await container.read(artistResults.future)).results, isEmpty);
 
       account = 'b';
       await tokens.saveTokens(
@@ -115,6 +132,8 @@ void main() {
         (await container.read(favoritePage.future)).results.single.id,
         'b',
       );
+      expect((await container.read(artistResults.future)).results.single.id, 'b');
+      expect(artistFetches, greaterThanOrEqualTo(3));
       expect(featuredFetches, greaterThanOrEqualTo(3));
       expect(favoritesFetches, greaterThanOrEqualTo(3));
       expect(playback.queue, isEmpty);

@@ -6,6 +6,7 @@ import '../../features/favorites/providers/favorites_providers.dart';
 import '../../features/player/data/playback_controller.dart';
 import '../../features/playlists/providers/playlists_providers.dart';
 import '../../features/profile/providers/profile_providers.dart';
+import '../../features/search/presentation/artist_search_provider.dart';
 import '../../features/tracks/providers/category_tracks_provider.dart';
 import '../../features/tracks/providers/search_tracks_provider.dart';
 import '../../features/tracks/providers/tracks_providers.dart';
@@ -22,6 +23,7 @@ final sessionCleanupProvider = Provider<void>((ref) {
     ref.invalidate(latestTracksProvider);
     ref.invalidate(featuredTracksProvider);
     ref.invalidate(searchTracksProvider);
+    ref.invalidate(artistSearchTracksProvider);
     ref.invalidate(playlistsProvider);
     ref.invalidate(playlistDetailsProvider);
     ref.invalidate(categoryTracksProvider);
