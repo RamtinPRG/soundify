@@ -1,5 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:soundify/core/design_system/motion.dart';
+import 'package:soundify/core/design_system/spacing.dart';
+import 'package:soundify/core/design_system/text_formatters.dart';
+import 'package:soundify/core/design_system/typography.dart';
+import 'package:soundify/core/widgets/soundify_auth_header.dart';
 
 import '../providers/onboarding_controller.dart';
 
@@ -62,14 +67,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Future<void> _goToPage(int page) async {
-    if (page < 0 || page >= _slides.length) {
+    if (!_pageController.hasClients || page < 0 || page >= _slides.length) {
       return;
     }
 
+    final duration = SoundifyMotion.durationOf(context, SoundifyMotion.emphasized);
+    if (duration == Duration.zero) {
+      _pageController.jumpToPage(page);
+      return;
+    }
     await _pageController.animateToPage(
       page,
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeInOut,
+      duration: duration,
+      curve: SoundifyMotion.curve,
     );
   }
 
@@ -117,8 +127,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     horizontal: 24,
                     vertical: 12,
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: SoundifySpacing.sm,
                     children: [
                       Row(
                         mainAxisSize: MainAxisSize.min,
@@ -143,6 +155,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 Expanded(
                   child: PageView.builder(
                     controller: _pageController,
+                    physics: enabled ? null : const NeverScrollableScrollPhysics(),
                     itemCount: _slides.length,
                     onPageChanged: (index) {
                       setState(() {
@@ -163,21 +176,25 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     (index) => Semantics(
                       button: true,
                       selected: index == _currentPage,
-                      label: 'صفحه ${index + 1}',
+                      label: 'صفحه ${toPersianDigits((index + 1).toString())}',
                       child: InkWell(
                         borderRadius: BorderRadius.circular(20),
                         onTap: enabled ? () => _goToPage(index) : null,
-                        child: Padding(
-                          padding: const EdgeInsets.all(8),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            width: index == _currentPage ? 28 : 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: index == _currentPage
-                                  ? colors.primary
-                                  : colors.outlineVariant,
-                              borderRadius: BorderRadius.circular(8),
+                        child: SizedBox.square(
+                          dimension: 48,
+                          child: Center(
+                            child: AnimatedContainer(
+                              duration: SoundifyMotion.durationOf(
+                                context, SoundifyMotion.standard,
+                              ),
+                              width: index == _currentPage ? 28 : 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: index == _currentPage
+                                    ? colors.primary
+                                    : colors.outlineVariant,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
                             ),
                           ),
                         ),
@@ -204,7 +221,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           minimumSize: const Size.fromHeight(52),
                         ),
                         child: saving
-                            ? const SizedBox(
+                            ? MediaQuery.disableAnimationsOf(context)
+                                ? const Text('در حال ذخیره…')
+                                : const SizedBox(
                                 width: 22,
                                 height: 22,
                                 child: CircularProgressIndicator(
@@ -257,29 +276,17 @@ class _SlideContent extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  width: 190,
-                  height: 190,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: colors.primaryContainer,
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    slide.icon,
-                    size: 96,
-                    color: colors.onPrimaryContainer,
-                  ),
+                SoundifyAuthIllustration(
+                  icon: slide.icon,
+                  size: (constraints.maxHeight * 0.42).clamp(80.0, 184.0).toDouble(),
                 ),
 
-                const SizedBox(height: 40),
+                const SizedBox(height: SoundifySpacing.lg),
 
                 Text(
                   slide.title,
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: SoundifyTypography.pageTitle,
                 ),
 
                 const SizedBox(height: 16),
@@ -287,9 +294,8 @@ class _SlideContent extends StatelessWidget {
                 Text(
                   slide.description,
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyLarge?.copyWith(
+                  style: SoundifyTypography.bodyLarge.copyWith(
                     color: colors.onSurfaceVariant,
-                    height: 1.7,
                   ),
                 ),
               ],
