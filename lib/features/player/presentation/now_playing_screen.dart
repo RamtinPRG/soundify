@@ -16,6 +16,7 @@ import 'widgets/now_playing_header.dart';
 import 'widgets/playback_controls.dart';
 import 'widgets/playback_equalizer.dart';
 import 'widgets/playback_queue.dart';
+import 'widgets/player_gestures.dart';
 
 class NowPlayingScreen extends ConsumerStatefulWidget {
   const NowPlayingScreen({super.key});
@@ -172,7 +173,21 @@ class _PlayerComposition extends StatelessWidget {
             children: [
               Flexible(
                 flex: wide ? 1 : 0,
-                child: NowPlayingArtwork(track: track),
+                child: PlayerSwipeRegion(
+                  key: const ValueKey('now-playing-swipe'),
+                  axis: Axis.horizontal,
+                  interactionToken: (
+                    controller.currentTrackId,
+                    controller.currentIndex,
+                    controller.isBusy,
+                    controller.queue,
+                  ),
+                  // Match the LTR transport controls, regardless of locale.
+                  onSwipe: (travel) => unawaited(
+                    skipPlayerTrack(controller, forward: travel < 0),
+                  ),
+                  child: NowPlayingArtwork(track: track),
+                ),
               ),
               SizedBox(
                 width: wide ? SoundifySpacing.lg : 0,

@@ -5,6 +5,7 @@ import 'package:soundify/core/design_system/sizing.dart';
 import 'package:soundify/core/design_system/spacing.dart';
 
 import '../../data/playback_controller.dart';
+import 'player_gestures.dart';
 
 /// Both players communicate the same state, with errors taking precedence.
 String? playbackStatusMessage(PlaybackController controller) =>
@@ -32,10 +33,13 @@ class PlaybackTransport extends StatelessWidget {
   Future<void> _togglePlayback() async {
     if (controller.isBusy || controller.currentTrack == null) return;
     if (controller.isPlaying) {
+      playerSelectionFeedback();
       await controller.pause();
     } else if (controller.canResume) {
+      playerSelectionFeedback();
       await controller.resume();
     } else if (controller.queue.isNotEmpty) {
+      playerSelectionFeedback();
       await controller.playQueue(
         controller.queue,
         initialIndex: controller.currentIndex ?? 0,
@@ -57,6 +61,7 @@ class PlaybackTransport extends StatelessWidget {
         ? SoundifySizing.playButton
         : SoundifySizing.primaryButtonHeight + SoundifySpacing.xxs;
     final secondaryStyle = IconButton.styleFrom(
+      enableFeedback: false,
       minimumSize: const Size.square(SoundifySizing.touchTarget),
       fixedSize: const Size.square(SoundifySizing.touchTarget),
       padding: EdgeInsets.zero,
@@ -74,7 +79,7 @@ class PlaybackTransport extends StatelessWidget {
           key: const ValueKey('transport-previous'),
           tooltip: 'آهنگ قبلی',
           onPressed: enabled && controller.hasPrevious
-              ? () => unawaited(controller.previous())
+              ? () => unawaited(skipPlayerTrack(controller, forward: false))
               : null,
           style: secondaryStyle,
           icon: Icon(Icons.skip_previous, size: iconSize),
@@ -88,6 +93,7 @@ class PlaybackTransport extends StatelessWidget {
             : 'پخش',
         onPressed: enabled ? () => unawaited(_togglePlayback()) : null,
         style: IconButton.styleFrom(
+          enableFeedback: false,
           minimumSize: Size.square(size),
           fixedSize: Size.square(size),
           padding: EdgeInsets.zero,
@@ -112,7 +118,7 @@ class PlaybackTransport extends StatelessWidget {
         key: const ValueKey('transport-next'),
         tooltip: 'آهنگ بعدی',
         onPressed: enabled && controller.hasNext
-            ? () => unawaited(controller.next())
+            ? () => unawaited(skipPlayerTrack(controller, forward: true))
             : null,
         style: secondaryStyle,
         icon: Icon(

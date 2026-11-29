@@ -11,6 +11,7 @@ import '../../../tracks/data/models/track.dart';
 import '../../data/playback_controller.dart';
 import 'playback_transport.dart';
 import 'player_artwork_hero.dart';
+import 'player_gestures.dart';
 
 class MiniPlayer extends ConsumerWidget {
   const MiniPlayer({super.key, this.respectBottomInset = false});
@@ -67,11 +68,22 @@ class _MiniPlayerBar extends StatelessWidget {
     final error = controller.errorMessage;
     final status = playbackStatusMessage(controller);
 
-    final metadata = _MiniPlayerMetadata(
-      track: track,
-      status: status,
-      hasError: error != null,
-      onOpen: onOpen,
+    final metadata = PlayerSwipeRegion(
+      key: const ValueKey('mini-player-swipe'),
+      axis: Axis.vertical,
+      interactionToken: (controller.currentTrackId, controller.currentIndex),
+      onSwipe: (travel) {
+        if (travel < 0 && controller.currentTrack != null) {
+          playerSelectionFeedback();
+          onOpen();
+        }
+      },
+      child: _MiniPlayerMetadata(
+        track: track,
+        status: status,
+        hasError: error != null,
+        onOpen: onOpen,
+      ),
     );
     final controls = PlaybackTransport(controller: controller, compact: true);
 
