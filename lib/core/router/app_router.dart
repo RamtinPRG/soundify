@@ -23,6 +23,8 @@ import '../../features/profile/presentation/security_settings_screen.dart';
 // Router widgets
 import 'main_shell_screen.dart';
 import 'startup_screen.dart';
+import 'soundify_page_transitions.dart';
+import 'widgets/soundify_branch_container.dart';
 
 import '../../features/playlists/presentation/playlist_details_screen.dart';
 
@@ -132,7 +134,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
 
       // Main navigation tabs
-      StatefulShellRoute.indexedStack(
+      StatefulShellRoute(
+        navigatorContainerBuilder: (context, navigationShell, children) {
+          return SoundifyBranchContainer(
+            currentIndex: navigationShell.currentIndex,
+            children: children,
+          );
+        },
         builder: (context, state, navigationShell) {
           return MainShellScreen(navigationShell: navigationShell);
         },
@@ -172,32 +180,41 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // Track details
       GoRoute(
         path: '/tracks/:id',
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           final id = state.pathParameters['id']!;
 
-          return TrackDetailsScreen(id: id);
+          return soundifyDetailPage(context, state, TrackDetailsScreen(id: id));
         },
       ),
 
       // Security settings
       GoRoute(
         path: '/security',
-        builder: (context, state) => const SecuritySettingsScreen(),
+        pageBuilder: (context, state) =>
+            soundifyDetailPage(context, state, const SecuritySettingsScreen()),
       ),
 
       GoRoute(
         path: '/playlists/:id',
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           final rawId = state.pathParameters['id'];
           final id = int.tryParse(rawId ?? '');
 
           if (id == null || id <= 0) {
-            return const Scaffold(
-              body: Center(child: Text('شناسه پلی‌لیست نامعتبر است')),
+            return soundifyDetailPage(
+              context,
+              state,
+              const Scaffold(
+                body: Center(child: Text('شناسه پلی‌لیست نامعتبر است')),
+              ),
             );
           }
 
-          return PlaylistDetailsScreen(playlistId: id);
+          return soundifyDetailPage(
+            context,
+            state,
+            PlaylistDetailsScreen(playlistId: id),
+          );
         },
       ),
 
@@ -213,26 +230,32 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       GoRoute(
         path: '/profile',
-        builder: (context, state) => const ProfileScreen(),
+        pageBuilder: (context, state) =>
+            soundifyDetailPage(context, state, const ProfileScreen()),
       ),
 
       GoRoute(
         path: '/catalog/:category',
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           final category = MusicCategory.fromSlug(
             state.pathParameters['category'],
           );
 
           if (category == null) {
-            return Scaffold(
-              appBar: AppBar(),
-              body: const Center(child: Text('دسته‌بندی موردنظر یافت نشد')),
+            return soundifyDetailPage(
+              context,
+              state,
+              Scaffold(
+                appBar: AppBar(),
+                body: const Center(child: Text('دسته‌بندی موردنظر یافت نشد')),
+              ),
             );
           }
 
-          return CategoryTracksScreen(
-            key: ValueKey(category),
-            category: category,
+          return soundifyDetailPage(
+            context,
+            state,
+            CategoryTracksScreen(key: ValueKey(category), category: category),
           );
         },
       ),
