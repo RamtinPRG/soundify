@@ -7,8 +7,14 @@ import 'package:soundify/core/widgets/soundify_app_bar.dart';
 import 'package:soundify/core/widgets/soundify_forward_chevron.dart';
 import 'package:soundify/features/player/presentation/widgets/mini_player.dart';
 
-import '../data/models/user_profile.dart';
 import '../providers/profile_providers.dart';
+import 'widgets/profile_header.dart';
+import 'package:soundify/core/design_system/spacing.dart';
+import 'package:soundify/core/design_system/sizing.dart';
+import 'package:soundify/core/widgets/soundify_content_width.dart';
+import 'package:soundify/core/widgets/soundify_section_header.dart';
+import 'package:soundify/core/widgets/soundify_skeleton.dart';
+import 'package:soundify/core/widgets/soundify_state_view.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -22,7 +28,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   Future<void> _refresh() async {
     try {
-      Future output = ref.refresh(userProfileProvider.future);
+      final output = ref.refresh(userProfileProvider.future);
       await output;
     } catch (_) {
       // The provider exposes the error to the UI.
@@ -94,19 +100,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
       body: SafeArea(
         bottom: false,
-        child: RefreshIndicator(
+        child: SoundifyContentWidth(
+          maxWidth: SoundifySizing.detailContentMaxWidth,
+          child: RefreshIndicator(
           onRefresh: _refresh,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(SoundifySpacing.md),
             children: [
               ...profile.when<List<Widget>>(
                 data: (user) => [
-                  _ProfileHeader(user: user),
+                  ProfileHeader(user: user),
 
                   const SizedBox(height: 24),
 
-                  Text('اطلاعات حساب', style: theme.textTheme.titleMedium),
+                  const SoundifySectionHeader(title: 'اطلاعات حساب'),
 
                   const SizedBox(height: 12),
 
@@ -140,39 +148,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ],
 
                 loading: () => [
-                  const Padding(
-                    padding: EdgeInsets.all(48),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
+                  const SoundifySkeleton(height: 180),
+                  const SizedBox(height: SoundifySpacing.lg),
+                  const SoundifySkeleton(height: 144),
                 ],
-
                 error: (error, stackTrace) => [
-                  Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      children: [
-                        Icon(
-                          Icons.cloud_off_rounded,
-                          size: 56,
-                          color: colors.onSurfaceVariant,
-                        ),
-
-                        const SizedBox(height: 16),
-
-                        const Text(
-                          'دریافت اطلاعات حساب انجام نشد',
-                          textAlign: TextAlign.center,
-                        ),
-
-                        const SizedBox(height: 12),
-
-                        OutlinedButton.icon(
-                          onPressed: _refresh,
-                          icon: const Icon(Icons.refresh_rounded),
-                          label: const Text('تلاش مجدد'),
-                        ),
-                      ],
-                    ),
+                  SoundifyErrorState(
+                    title: 'دریافت اطلاعات حساب انجام نشد',
+                    onRetry: _refresh,
                   ),
                 ],
               ),
@@ -224,87 +207,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               const SizedBox(height: 16),
             ],
           ),
+          ),
         ),
       ),
-    );
-  }
-}
-
-class _ProfileHeader extends StatelessWidget {
-  const _ProfileHeader({required this.user});
-
-  final UserProfile user;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final avatar = user.avatarUri;
-
-    final placeholder = Center(
-      child: Icon(
-        Icons.person_rounded,
-        size: 56,
-        color: colors.onPrimaryContainer,
-      ),
-    );
-
-    return Column(
-      children: [
-        CircleAvatar(
-          radius: 52,
-          backgroundColor: colors.primaryContainer,
-          child: avatar == null
-              ? placeholder
-              : ClipOval(
-                  child: Image.network(
-                    avatar.toString(),
-                    width: 104,
-                    height: 104,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return placeholder;
-                    },
-                  ),
-                ),
-        ),
-
-        const SizedBox(height: 16),
-
-        Text(
-          user.name,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-
-        const SizedBox(height: 4),
-
-        Text(
-          '@${user.username}',
-          textDirection: TextDirection.ltr,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: colors.onSurfaceVariant,
-          ),
-        ),
-
-        if (user.isVerified != null) ...[
-          const SizedBox(height: 12),
-
-          Chip(
-            avatar: Icon(
-              user.isVerified == true
-                  ? Icons.verified_rounded
-                  : Icons.info_outline_rounded,
-              size: 18,
-            ),
-            label: Text(
-              user.isVerified == true ? 'حساب تأیید شده' : 'حساب تأیید نشده',
-            ),
-          ),
-        ],
-      ],
     );
   }
 }
@@ -328,7 +233,9 @@ class _InfoTile extends StatelessWidget {
       subtitle: Text(
         value,
         textDirection: TextDirection.ltr,
-        textAlign: TextAlign.right,
+        textAlign: Directionality.of(context) == TextDirection.rtl
+            ? TextAlign.right
+            : TextAlign.left,
       ),
     );
   }
