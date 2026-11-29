@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:soundify/core/widgets/soundify_snackbar.dart';
 
 import '../../data/repositories/playlists_repository.dart';
 import '../../providers/playlists_providers.dart';
@@ -62,15 +63,11 @@ class _RemoveFromPlaylistButtonState
       ref.invalidate(playlistDetailsProvider(widget.playlistId));
       ref.invalidate(playlistsProvider);
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('آهنگ از پلی‌لیست حذف شد')));
+      showSoundifyMessage(context, 'آهنگ از پلی‌لیست حذف شد');
     } catch (_) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('حذف آهنگ انجام نشد. دوباره تلاش کنید.')),
-      );
+      showSoundifyMessage(context, 'حذف آهنگ انجام نشد. دوباره تلاش کنید.', error: true);
     } finally {
       if (mounted) {
         setState(() => _busy = false);

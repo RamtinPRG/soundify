@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:soundify/core/widgets/soundify_snackbar.dart';
 
 import '../../data/models/playlist.dart';
 import '../../data/repositories/playlists_repository.dart';
@@ -22,9 +23,7 @@ class AddToPlaylistButton extends StatelessWidget {
 
     if (!context.mounted || playlistName == null) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('آهنگ به پلی‌لیست «$playlistName» اضافه شد')),
-    );
+    showSoundifyMessage(context, 'آهنگ به پلی‌لیست «$playlistName» اضافه شد');
   }
 
   @override
@@ -71,13 +70,10 @@ class _AddToPlaylistSheetState extends ConsumerState<AddToPlaylistSheet> {
     } catch (_) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'افزودن آهنگ انجام نشد. '
-            'ممکن است آهنگ از قبل در پلی‌لیست باشد.',
-          ),
-        ),
+      showSoundifyMessage(
+        context,
+        'افزودن آهنگ انجام نشد. ممکن است آهنگ از قبل در پلی‌لیست باشد.',
+        error: true,
       );
     } finally {
       if (mounted) {

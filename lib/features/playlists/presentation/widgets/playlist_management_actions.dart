@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:soundify/core/widgets/soundify_snackbar.dart';
 
 import '../../data/models/playlist.dart';
 import '../../data/repositories/playlists_repository.dart';
@@ -21,9 +22,8 @@ class _PlaylistManagementActionsState
     extends ConsumerState<PlaylistManagementActions> {
   bool _busy = false;
 
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+  void _showMessage(String message, {bool error = false}) {
+    showSoundifyMessage(context, message, error: error);
   }
 
   Future<void> _editPlaylist() async {
@@ -54,7 +54,7 @@ class _PlaylistManagementActionsState
       _showMessage('تغییرات پلی‌لیست ذخیره شد');
     } catch (_) {
       if (!mounted) return;
-      _showMessage('ذخیره تغییرات انجام نشد');
+      _showMessage('ذخیره تغییرات انجام نشد', error: true);
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -111,7 +111,7 @@ class _PlaylistManagementActionsState
     } catch (_) {
       if (!mounted) return;
 
-      _showMessage('حذف پلی‌لیست انجام نشد');
+      _showMessage('حذف پلی‌لیست انجام نشد', error: true);
     } finally {
       if (mounted) {
         setState(() => _busy = false);

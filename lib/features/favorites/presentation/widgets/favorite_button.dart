@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:soundify/core/design_system/colors.dart';
 import 'package:soundify/core/design_system/motion.dart';
 import 'package:soundify/core/design_system/sizing.dart';
+import 'package:soundify/core/widgets/soundify_snackbar.dart';
 
 import '../../../search/presentation/artist_search_provider.dart';
 
@@ -81,22 +82,19 @@ class _FavoriteButtonState extends ConsumerState<FavoriteButton> {
       ref.invalidate(categoryTracksProvider);
       ref.invalidate(playlistDetailsProvider);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            wasFavorite
-                ? 'آهنگ از علاقه‌مندی‌ها حذف شد'
-                : 'آهنگ به علاقه‌مندی‌ها اضافه شد',
-          ),
-        ),
+      showSoundifyMessage(
+        context,
+        wasFavorite
+            ? 'آهنگ از علاقه‌مندی‌ها حذف شد'
+            : 'آهنگ به علاقه‌مندی‌ها اضافه شد',
       );
     } catch (_) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('تغییر علاقه‌مندی انجام نشد. دوباره تلاش کنید.'),
-        ),
+      showSoundifyMessage(
+        context,
+        'تغییر علاقه‌مندی انجام نشد. دوباره تلاش کنید.',
+        error: true,
       );
     } finally {
       if (mounted) {

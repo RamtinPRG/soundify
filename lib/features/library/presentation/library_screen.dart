@@ -11,6 +11,7 @@ import 'package:soundify/core/widgets/soundify_pagination.dart';
 import 'package:soundify/core/widgets/soundify_section_header.dart';
 import 'package:soundify/core/widgets/soundify_skeleton.dart';
 import 'package:soundify/core/widgets/soundify_state_view.dart';
+import 'package:soundify/core/widgets/soundify_snackbar.dart';
 
 import '../../favorites/presentation/favorites_tab.dart';
 import 'widgets/library_count.dart';
@@ -80,15 +81,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
         duration: SoundifyMotion.durationOf(context, SoundifyMotion.standard),
       );
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('پلی‌لیست با موفقیت ساخته شد')),
-      );
+      showSoundifyMessage(context, 'پلی‌لیست با موفقیت ساخته شد');
     } catch (_) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('ساخت پلی‌لیست انجام نشد')));
+      showSoundifyMessage(context, 'ساخت پلی‌لیست انجام نشد', error: true);
     } finally {
       if (mounted) {
         setState(() => _creating = false);
