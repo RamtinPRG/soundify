@@ -9,6 +9,7 @@ import 'package:soundify/features/player/presentation/widgets/mini_player.dart';
 import '../providers/profile_providers.dart';
 import 'widgets/profile_header.dart';
 import 'widgets/profile_settings.dart';
+import 'widgets/application_preferences_dialog.dart';
 import 'package:soundify/core/design_system/spacing.dart';
 import 'package:soundify/core/design_system/sizing.dart';
 import 'package:soundify/core/widgets/soundify_content_width.dart';
@@ -164,6 +165,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ProfileSettings(
                 busy: _loggingOut,
                 onSecurity: () => context.push('/security'),
+                onPreferences: () => showDialog<void>(
+                  context: context,
+                  builder: (context) => const ApplicationPreferencesDialog(),
+                ),
                 onLogout: _confirmLogout,
               ),
 
