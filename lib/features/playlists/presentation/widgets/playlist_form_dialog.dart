@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:soundify/core/design_system/spacing.dart';
+import 'package:soundify/core/design_system/typography.dart';
+import 'package:soundify/core/design_system/text_formatters.dart';
 
 import '../../data/models/playlist.dart';
 
@@ -30,6 +33,9 @@ class _PlaylistFormDialogState extends State<PlaylistFormDialog> {
   late final TextEditingController _descriptionController;
 
   late bool _isPublic;
+  bool _submitted = false;
+
+  void _updateDirection() => setState(() {});
 
   bool get _isEditing => widget.playlist != null;
 
@@ -44,17 +50,23 @@ class _PlaylistFormDialogState extends State<PlaylistFormDialog> {
     );
 
     _isPublic = widget.playlist?.isPublic ?? false;
+    _nameController.addListener(_updateDirection);
+    _descriptionController.addListener(_updateDirection);
   }
 
   @override
   void dispose() {
+    _nameController.removeListener(_updateDirection);
+    _descriptionController.removeListener(_updateDirection);
     _nameController.dispose();
     _descriptionController.dispose();
     super.dispose();
   }
 
   void _submit() {
-    if (!_formKey.currentState!.validate()) return;
+    if (_submitted || !_formKey.currentState!.validate()) return;
+    _submitted = true;
+    FocusScope.of(context).unfocus();
 
     Navigator.of(context).pop(
       PlaylistFormData(
@@ -74,10 +86,18 @@ class _PlaylistFormDialogState extends State<PlaylistFormDialog> {
           key: _formKey,
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Text(
+                'نام و توضیحات پلی‌لیست را وارد کنید.',
+                style: SoundifyTypography.bodySmall.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              ),
+              const SizedBox(height: SoundifySpacing.md),
               TextFormField(
                 controller: _nameController,
-                autofocus: true,
+                textDirection: metadataDirection(_nameController.text, fallback: Directionality.of(context)),
+                autofocus: !_isEditing,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
                 textInputAction: TextInputAction.next,
                 decoration: const InputDecoration(
                   labelText: 'نام پلی‌لیست',
@@ -92,18 +112,21 @@ class _PlaylistFormDialogState extends State<PlaylistFormDialog> {
                 },
               ),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: SoundifySpacing.md),
 
               TextFormField(
                 controller: _descriptionController,
+                textDirection: metadataDirection(_descriptionController.text, fallback: Directionality.of(context)),
+                minLines: 2,
                 maxLines: 3,
+                textInputAction: TextInputAction.newline,
                 decoration: const InputDecoration(
                   labelText: 'توضیحات (اختیاری)',
                   border: OutlineInputBorder(),
                 ),
               ),
 
-              const SizedBox(height: 12),
+              const SizedBox(height: SoundifySpacing.sm),
 
               SwitchListTile(
                 title: const Text('پلی‌لیست عمومی'),

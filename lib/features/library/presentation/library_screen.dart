@@ -48,16 +48,15 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   }
 
   Future<void> _createPlaylist() async {
-    final form = await showDialog<PlaylistFormData>(
+    if (_creating) return;
+    setState(() => _creating = true);
+    try {
+      final form = await showDialog<PlaylistFormData>(
       context: context,
       builder: (context) => const PlaylistFormDialog(),
     );
 
-    if (!mounted || form == null) return;
-
-    setState(() => _creating = true);
-
-    try {
+      if (!mounted || form == null) return;
       await ref
           .read(playlistsRepositoryProvider)
           .createPlaylist(
@@ -109,11 +108,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
             tooltip: 'ایجاد پلی‌لیست',
             onPressed: _creating ? null : _createPlaylist,
             icon: _creating
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
+                ? const Icon(Icons.hourglass_empty_rounded)
                 : const Icon(Icons.add),
           ),
         ],
