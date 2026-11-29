@@ -12,6 +12,7 @@ import 'package:soundify/core/widgets/soundify_auth_header.dart';
 import '../../../core/network/api_exception.dart';
 import '../data/auth_repository.dart';
 import 'widgets/auth_code_field.dart';
+import 'widgets/auth_feedback.dart';
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -248,6 +249,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
         Form(
           key: _emailFormKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
           child: TextFormField(
             controller: _emailController,
             enabled: !_loading,
@@ -271,11 +273,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
         const SizedBox(height: 24),
 
-        FilledButton(
-          onPressed: _loading ? null : _requestCode,
-          child: _loading
-              ? const CircularProgressIndicator()
-              : const Text('ارسال کد بازیابی'),
+        AuthSubmitButton(
+          label: 'ارسال کد بازیابی',
+          busy: _loading,
+          onPressed: _requestCode,
         ),
 
         const SizedBox(height: 12),
@@ -385,11 +386,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
         const SizedBox(height: 24),
 
-        FilledButton(
-          onPressed: _loading ? null : _confirmReset,
-          child: _loading
-              ? const CircularProgressIndicator()
-              : const Text('تغییر رمز عبور'),
+        AuthSubmitButton(
+          label: 'تغییر رمز عبور',
+          busy: _loading,
+          onPressed: _confirmReset,
         ),
 
         const SizedBox(height: 12),
@@ -414,11 +414,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   Widget _buildError() {
     return Padding(
       padding: const EdgeInsets.only(top: 16),
-      child: Text(
-        _error!,
-        textAlign: TextAlign.center,
-        style: TextStyle(color: Theme.of(context).colorScheme.error),
-      ),
+      child: AuthErrorNotice(message: _error!),
     );
   }
 

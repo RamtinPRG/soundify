@@ -4,6 +4,7 @@ import 'package:soundify/core/design_system/spacing.dart';
 import 'package:soundify/core/widgets/soundify_auth_header.dart';
 
 import '../../../core/auth/session_controller.dart';
+import 'widgets/auth_feedback.dart';
 
 class BiometricUnlockScreen extends ConsumerStatefulWidget {
   const BiometricUnlockScreen({super.key});
@@ -98,25 +99,17 @@ class _BiometricUnlockScreenState extends ConsumerState<BiometricUnlockScreen> {
 
                   if (_error != null) ...[
                     const SizedBox(height: 16),
-                    Text(
-                      _error!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
+                    AuthErrorNotice(message: _error!),
                   ],
 
                   const SizedBox(height: SoundifySpacing.xl),
 
-                  FilledButton.icon(
+                  AuthSubmitButton(
+                    label: 'ورود با اثر انگشت یا چهره',
+                    icon: Icons.lock_open,
+                    busy: _loading && !_usingPassword,
+                    busyLabel: 'در حال تأیید…',
                     onPressed: _loading ? null : _unlock,
-                    icon: const Icon(Icons.lock_open),
-                    label: Text(
-                      _loading && !_usingPassword
-                          ? 'در حال تأیید...'
-                          : 'ورود با اثر انگشت یا چهره',
-                    ),
                   ),
 
                   const SizedBox(height: 16),

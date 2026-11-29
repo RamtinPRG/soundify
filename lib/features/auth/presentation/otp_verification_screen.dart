@@ -11,6 +11,7 @@ import 'package:soundify/core/widgets/soundify_auth_header.dart';
 import '../../../core/network/api_exception.dart';
 import '../data/auth_repository.dart';
 import 'widgets/auth_code_field.dart';
+import 'widgets/auth_feedback.dart';
 
 class OtpVerificationScreen extends ConsumerStatefulWidget {
   const OtpVerificationScreen({
@@ -212,26 +213,15 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
 
                   if (_error != null) ...[
                     const SizedBox(height: 12),
-                    Text(
-                      _error!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
+                    AuthErrorNotice(message: _error!),
                   ],
 
                   const SizedBox(height: 20),
 
-                  FilledButton(
-                    onPressed: _loading ? null : _verify,
-                    child: _loading
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Text('تأیید کد'),
+                  AuthSubmitButton(
+                    label: 'تأیید کد',
+                    busy: _loading,
+                    onPressed: _verify,
                   ),
 
                   const SizedBox(height: 20),

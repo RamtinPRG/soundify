@@ -8,6 +8,7 @@ import 'package:soundify/core/widgets/soundify_auth_header.dart';
 import '../../../core/network/api_exception.dart';
 import '../data/auth_repository.dart';
 import '../../../core/auth/session_controller.dart';
+import 'widgets/auth_feedback.dart';
 
 class AuthForm extends ConsumerStatefulWidget {
   const AuthForm({super.key, required this.isRegister});
@@ -166,6 +167,7 @@ class _AuthFormState extends ConsumerState<AuthForm> {
             constraints: const BoxConstraints(maxWidth: 400),
             child: Form(
               key: _formKey,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -303,30 +305,17 @@ class _AuthFormState extends ConsumerState<AuthForm> {
                   if (_error != null) ...[
                     const SizedBox(height: 16),
 
-                    Text(
-                      _error!,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
+                    AuthErrorNotice(message: _error!),
                   ],
 
                   const SizedBox(height: 24),
 
                   // Submit button
-                  FilledButton(
-                    onPressed: _loading ? null : _submit,
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: _loading
-                          ? const SizedBox(
-                              width: 24,
-                              height: 24,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Text(isRegister ? 'ثبت‌نام' : 'ورود'),
-                    ),
+                  AuthSubmitButton(
+                    label: isRegister ? 'ثبت‌نام' : 'ورود',
+                    busy: _loading,
+                    busyLabel: isRegister ? 'در حال ثبت‌نام…' : 'در حال ورود…',
+                    onPressed: _submit,
                   ),
 
                   const SizedBox(height: 12),
