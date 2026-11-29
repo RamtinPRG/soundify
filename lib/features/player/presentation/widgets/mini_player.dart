@@ -8,9 +8,9 @@ import 'package:soundify/core/design_system/typography.dart';
 import 'package:soundify/core/widgets/soundify_metadata_text.dart';
 
 import '../../../tracks/data/models/track.dart';
-import '../../../tracks/presentation/widgets/track_artwork.dart';
 import '../../data/playback_controller.dart';
 import 'playback_transport.dart';
+import 'player_artwork_hero.dart';
 
 class MiniPlayer extends ConsumerWidget {
   const MiniPlayer({super.key, this.respectBottomInset = false});
@@ -184,7 +184,7 @@ class _MiniPlayerMetadata extends StatelessWidget {
           ),
           child: Row(
             children: [
-              TrackArtwork(
+              PlayerArtworkHero(
                 track: track,
                 size: SoundifySizing.miniPlayerArtwork,
                 borderRadius: SoundifyShapes.sm,

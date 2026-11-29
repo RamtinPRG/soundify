@@ -24,6 +24,7 @@ import '../../features/profile/presentation/security_settings_screen.dart';
 import 'main_shell_screen.dart';
 import 'startup_screen.dart';
 import 'soundify_page_transitions.dart';
+import 'soundify_player_page.dart';
 import 'widgets/soundify_branch_container.dart';
 
 import '../../features/playlists/presentation/playlist_details_screen.dart';
@@ -220,7 +221,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       GoRoute(
         path: '/now-playing',
-        builder: (context, state) => const NowPlayingScreen(),
+        pageBuilder: (context, state) =>
+            soundifyPlayerPage(context, state, const NowPlayingScreen()),
       ),
 
       GoRoute(
