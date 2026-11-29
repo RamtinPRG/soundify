@@ -275,17 +275,21 @@ class _AuthFormState extends ConsumerState<AuthForm> {
                       prefixIcon: const Icon(Icons.lock),
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
-                        tooltip: _showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور',
+                        tooltip: _showPassword
+                            ? 'پنهان کردن رمز عبور'
+                            : 'نمایش رمز عبور',
                         icon: Icon(
                           _showPassword
                               ? Icons.visibility_off
                               : Icons.visibility,
                         ),
-                        onPressed: _loading ? null : () {
-                          setState(() {
-                            _showPassword = !_showPassword;
-                          });
-                        },
+                        onPressed: _loading
+                            ? null
+                            : () {
+                                setState(() {
+                                  _showPassword = !_showPassword;
+                                });
+                              },
                       ),
                     ),
                     validator: (value) {

@@ -4,14 +4,12 @@ import 'package:soundify/core/design_system/typography.dart';
 
 /// Normalize only decimal digits with the same value. Do not coerce letters
 /// or parse codes as integers (leading zeros are meaningful).
-String normalizeAuthDigits(String value) => value.replaceAllMapped(
-  RegExp(r'[۰-۹٠-٩]'),
-  (match) {
-    final rune = match[0]!.codeUnitAt(0);
-    final base = rune >= 0x06F0 ? 0x06F0 : 0x0660;
-    return (rune - base).toString();
-  },
-);
+String normalizeAuthDigits(String value) =>
+    value.replaceAllMapped(RegExp(r'[۰-۹٠-٩]'), (match) {
+      final rune = match[0]!.codeUnitAt(0);
+      final base = rune >= 0x06F0 ? 0x06F0 : 0x0660;
+      return (rune - base).toString();
+    });
 
 class AuthDigitFormatter extends TextInputFormatter {
   const AuthDigitFormatter();
@@ -24,9 +22,7 @@ class AuthDigitFormatter extends TextInputFormatter {
 }
 
 String? validateAuthCode(String? value) =>
-    RegExp(r'^[0-9]{6}$').hasMatch(value ?? '')
-        ? null
-        : 'کد باید ۶ رقم باشد';
+    RegExp(r'^[0-9]{6}$').hasMatch(value ?? '') ? null : 'کد باید ۶ رقم باشد';
 
 /// One real editable field supports paste, accessibility and keyboard
 /// autofill without maintaining six independent focus nodes.
@@ -50,7 +46,9 @@ class AuthCodeField extends StatelessWidget {
       controller: controller,
       enabled: enabled,
       keyboardType: TextInputType.number,
-      textInputAction: onSubmit == null ? TextInputAction.next : TextInputAction.done,
+      textInputAction: onSubmit == null
+          ? TextInputAction.next
+          : TextInputAction.done,
       textDirection: TextDirection.ltr,
       textAlign: TextAlign.center,
       style: SoundifyTypography.titleLarge.copyWith(letterSpacing: 2),

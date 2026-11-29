@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:soundify/core/router/startup_screen.dart';
 
 void main() {
-  testWidgets('Startup respects reduced motion in a compact viewport', (tester) async {
+  testWidgets('Startup respects reduced motion in a compact viewport', (
+    tester,
+  ) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(320, 480);
     addTearDown(tester.view.resetDevicePixelRatio);

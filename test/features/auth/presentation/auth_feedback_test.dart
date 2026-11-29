@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:soundify/features/auth/presentation/widgets/auth_feedback.dart';
 
 void main() {
-  testWidgets('Busy feedback disables submission and respects reduced motion', (tester) async {
+  testWidgets('Busy feedback disables submission and respects reduced motion', (
+    tester,
+  ) async {
     var calls = 0;
     Widget host(bool busy) => MaterialApp(
       builder: (context, child) => MediaQuery(
@@ -19,7 +21,10 @@ void main() {
       ),
     );
     await tester.pumpWidget(host(true));
-    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull);
+    expect(
+      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+      isNull,
+    );
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.byIcon(Icons.hourglass_empty_rounded), findsOneWidget);
     expect(find.text('در حال انجام…'), findsOneWidget);
@@ -28,24 +33,28 @@ void main() {
     expect(calls, 1);
   });
 
-  testWidgets('Error notice retains its readable message at a large text scale', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(2)),
-          child: child!,
-        ),
-        home: const Scaffold(
-          body: Center(
-            child: SizedBox(
-              width: 240,
-              child: AuthErrorNotice(message: 'اطلاعات واردشده نامعتبر است'),
+  testWidgets(
+    'Error notice retains its readable message at a large text scale',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: const Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 240,
+                child: AuthErrorNotice(message: 'اطلاعات واردشده نامعتبر است'),
+              ),
             ),
           ),
         ),
-      ),
-    );
-    expect(find.text('اطلاعات واردشده نامعتبر است'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      );
+      expect(find.text('اطلاعات واردشده نامعتبر است'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

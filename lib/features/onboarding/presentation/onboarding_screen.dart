@@ -71,7 +71,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       return;
     }
 
-    final duration = SoundifyMotion.durationOf(context, SoundifyMotion.emphasized);
+    final duration = SoundifyMotion.durationOf(
+      context,
+      SoundifyMotion.emphasized,
+    );
     if (duration == Duration.zero) {
       _pageController.jumpToPage(page);
       return;
@@ -155,7 +158,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 Expanded(
                   child: PageView.builder(
                     controller: _pageController,
-                    physics: enabled ? null : const NeverScrollableScrollPhysics(),
+                    physics: enabled
+                        ? null
+                        : const NeverScrollableScrollPhysics(),
                     itemCount: _slides.length,
                     onPageChanged: (index) {
                       setState(() {
@@ -185,7 +190,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           child: Center(
                             child: AnimatedContainer(
                               duration: SoundifyMotion.durationOf(
-                                context, SoundifyMotion.standard,
+                                context,
+                                SoundifyMotion.standard,
                               ),
                               width: index == _currentPage ? 28 : 8,
                               height: 8,
@@ -222,14 +228,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         ),
                         child: saving
                             ? MediaQuery.disableAnimationsOf(context)
-                                ? const Text('در حال ذخیره…')
-                                : const SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
+                                  ? const Text('در حال ذخیره…')
+                                  : const SizedBox(
+                                      width: 22,
+                                      height: 22,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
                             : Text(_isLastPage ? 'شروع کنیم' : 'بعدی'),
                       ),
 
@@ -278,7 +284,9 @@ class _SlideContent extends StatelessWidget {
               children: [
                 SoundifyAuthIllustration(
                   icon: slide.icon,
-                  size: (constraints.maxHeight * 0.42).clamp(80.0, 184.0).toDouble(),
+                  size: (constraints.maxHeight * 0.42)
+                      .clamp(80.0, 184.0)
+                      .toDouble(),
                 ),
 
                 const SizedBox(height: SoundifySpacing.lg),

@@ -336,15 +336,19 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   prefixIcon: const Icon(Icons.lock_outline),
                   border: const OutlineInputBorder(),
                   suffixIcon: IconButton(
-                    tooltip: _showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور',
+                    tooltip: _showPassword
+                        ? 'پنهان کردن رمز عبور'
+                        : 'نمایش رمز عبور',
                     icon: Icon(
                       _showPassword ? Icons.visibility_off : Icons.visibility,
                     ),
-                    onPressed: _loading ? null : () {
-                      setState(() {
-                        _showPassword = !_showPassword;
-                      });
-                    },
+                    onPressed: _loading
+                        ? null
+                        : () {
+                            setState(() {
+                              _showPassword = !_showPassword;
+                            });
+                          },
                   ),
                 ),
                 validator: (value) {
@@ -451,12 +455,16 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               children: [
                 SoundifyAuthHeader(
                   title: _completed ? 'رمز عبور تغییر کرد' : 'فراموشی رمز عبور',
-                  icon: _completed ? Icons.check_circle_outline : Icons.lock_reset,
+                  icon: _completed
+                      ? Icons.check_circle_outline
+                      : Icons.lock_reset,
                 ),
                 if (!_completed) ...[
                   const SizedBox(height: SoundifySpacing.md),
                   Text(
-                    _codeRequested ? 'مرحله ۲ از ۲ · رمز جدید' : 'مرحله ۱ از ۲ · ایمیل',
+                    _codeRequested
+                        ? 'مرحله ۲ از ۲ · رمز جدید'
+                        : 'مرحله ۱ از ۲ · ایمیل',
                     style: SoundifyTypography.bodySmall.copyWith(
                       color: Theme.of(context).colorScheme.primary,
                     ),

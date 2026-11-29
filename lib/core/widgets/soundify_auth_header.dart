@@ -7,7 +7,11 @@ import 'soundify_logo.dart';
 
 /// A decorative, theme-aware illustration shared by onboarding and auth.
 class SoundifyAuthIllustration extends StatelessWidget {
-  const SoundifyAuthIllustration({super.key, required this.icon, this.size = 112});
+  const SoundifyAuthIllustration({
+    super.key,
+    required this.icon,
+    this.size = 112,
+  });
 
   final IconData icon;
   final double size;
@@ -28,7 +32,10 @@ class SoundifyAuthIllustration extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [colors.primaryContainer, colors.surfaceContainerHigh],
+                  colors: [
+                    colors.primaryContainer,
+                    colors.surfaceContainerHigh,
+                  ],
                 ),
                 border: Border.all(color: colors.outlineVariant),
               ),
@@ -80,7 +87,9 @@ class SoundifyAuthHeader extends StatelessWidget {
           const SizedBox(height: SoundifySpacing.xs),
           Text(
             message,
-            style: SoundifyTypography.body.copyWith(color: colors.onSurfaceVariant),
+            style: SoundifyTypography.body.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
             textAlign: TextAlign.center,
           ),
         ],

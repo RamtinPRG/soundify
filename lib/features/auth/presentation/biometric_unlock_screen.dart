@@ -93,7 +93,8 @@ class _BiometricUnlockScreenState extends ConsumerState<BiometricUnlockScreen> {
                   const SoundifyAuthHeader(
                     title: 'ورود امن به Soundify',
                     icon: Icons.fingerprint_rounded,
-                    description: 'برای باز کردن برنامه از اثر انگشت '
+                    description:
+                        'برای باز کردن برنامه از اثر انگشت '
                         'یا تشخیص چهره استفاده کنید.',
                   ),
 
@@ -116,7 +117,11 @@ class _BiometricUnlockScreenState extends ConsumerState<BiometricUnlockScreen> {
 
                   TextButton(
                     onPressed: _loading ? null : _usePassword,
-                    child: Text(_usingPassword ? 'در حال آماده‌سازی ورود…' : 'ورود با ایمیل و رمز عبور'),
+                    child: Text(
+                      _usingPassword
+                          ? 'در حال آماده‌سازی ورود…'
+                          : 'ورود با ایمیل و رمز عبور',
+                    ),
                   ),
                 ],
               ),

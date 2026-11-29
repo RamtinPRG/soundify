@@ -27,13 +27,18 @@ class AuthErrorNotice extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ExcludeSemantics(
-                child: Icon(Icons.error_outline, color: colors.onErrorContainer),
+                child: Icon(
+                  Icons.error_outline,
+                  color: colors.onErrorContainer,
+                ),
               ),
               const SizedBox(width: SoundifySpacing.xs),
               Expanded(
                 child: Text(
                   message,
-                  style: SoundifyTypography.body.copyWith(color: colors.onErrorContainer),
+                  style: SoundifyTypography.body.copyWith(
+                    color: colors.onErrorContainer,
+                  ),
                 ),
               ),
             ],
@@ -68,7 +73,10 @@ class AuthSubmitButton extends StatelessWidget {
     return FilledButton(
       onPressed: busy ? null : onPressed,
       style: FilledButton.styleFrom(
-        minimumSize: const Size(SoundifySizing.touchTarget, SoundifySizing.primaryButtonHeight),
+        minimumSize: const Size(
+          SoundifySizing.touchTarget,
+          SoundifySizing.primaryButtonHeight,
+        ),
       ),
       child: Semantics(
         liveRegion: busy,
