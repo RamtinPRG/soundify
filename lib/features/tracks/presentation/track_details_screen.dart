@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:soundify/core/design_system/responsive_layout.dart';
 import 'package:soundify/core/design_system/sizing.dart';
 import 'package:soundify/core/widgets/soundify_app_bar.dart';
+import 'package:soundify/core/widgets/soundify_busy_indicator.dart';
 
 import '../data/models/track.dart';
 import '../providers/tracks_providers.dart';
@@ -27,7 +28,9 @@ class TrackDetailsScreen extends ConsumerWidget {
       appBar: SoundifyAppBar(context: context, title: 'جزئیات آهنگ'),
       bottomNavigationBar: const MiniPlayer(respectBottomInset: true),
       body: details.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const Center(
+          child: SoundifyBusyIndicator(label: 'در حال دریافت اطلاعات آهنگ'),
+        ),
         error: (error, stackTrace) => Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,

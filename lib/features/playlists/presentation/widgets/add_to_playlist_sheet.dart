@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:soundify/core/design_system/motion.dart';
 import 'package:soundify/core/widgets/soundify_snackbar.dart';
+import 'package:soundify/core/widgets/soundify_busy_indicator.dart';
 
 import '../../data/models/playlist.dart';
 import '../../data/repositories/playlists_repository.dart';
@@ -115,7 +116,7 @@ class _AddToPlaylistSheetState extends ConsumerState<AddToPlaylistSheet> {
 
             Expanded(
               child: playlists.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => const Center(child: SoundifyBusyIndicator(label: 'در حال دریافت پلی‌لیست‌ها')),
 
                 error: (error, stackTrace) => Center(
                   child: Column(
@@ -165,13 +166,7 @@ class _AddToPlaylistSheetState extends ConsumerState<AddToPlaylistSheet> {
                                 '${playlist.trackCount ?? 0} آهنگ',
                               ),
                               trailing: adding
-                                  ? const SizedBox(
-                                      width: 24,
-                                      height: 24,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    )
+                                  ? const SoundifyBusyIndicator(label: 'در حال افزودن آهنگ')
                                   : const Icon(Icons.add_circle_outline),
                               enabled: !busy,
                               onTap: busy ? null : () => _addTrack(playlist),

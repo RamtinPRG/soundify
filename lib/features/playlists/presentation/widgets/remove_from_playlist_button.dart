@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:soundify/core/design_system/motion.dart';
+import 'package:soundify/core/widgets/soundify_busy_indicator.dart';
 import 'package:soundify/core/widgets/soundify_snackbar.dart';
 
 import '../../data/repositories/playlists_repository.dart';
@@ -83,11 +84,7 @@ class _RemoveFromPlaylistButtonState
       tooltip: 'حذف از پلی‌لیست',
       onPressed: _busy ? null : _removeTrack,
       icon: _busy
-          ? const SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
+          ? const SoundifyBusyIndicator(size: 20, label: 'در حال حذف آهنگ')
           : const Icon(Icons.remove_circle_outline),
     );
   }
