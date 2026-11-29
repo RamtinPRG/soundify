@@ -1,0 +1,59 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:soundify/core/design_system/soundify_theme.dart';
+import 'package:soundify/core/widgets/soundify_state_view.dart';
+import 'package:soundify/features/player/data/playback_controller.dart';
+import 'package:soundify/features/tracks/data/models/track.dart';
+import 'package:soundify/features/tracks/presentation/track_details_screen.dart';
+import 'package:soundify/features/tracks/providers/tracks_providers.dart';
+
+import '../../../support/test_playback_controller.dart';
+
+Widget host(
+  TestPlaybackController playback,
+  Future<Track> Function(String) load, {
+  double scale = 1,
+}) => ProviderScope(
+  retry: (retryCount, error) => null,
+  overrides: [
+    playbackControllerProvider.overrideWithValue(playback),
+    trackDetailsProvider.overrideWith((ref, id) => load(id)),
+  ],
+  child: MaterialApp(
+    theme: SoundifyTheme.dark,
+    locale: const Locale('fa'),
+    supportedLocales: const [Locale('fa')],
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(
+        disableAnimations: true,
+        textScaler: TextScaler.linear(scale),
+      ),
+      child: child!,
+    ),
+    home: const TrackDetailsScreen(id: 'one'),
+  ),
+);
+
+void main() {
+  testWidgets('Track details uses shared error presentation and retries', (
+    tester,
+  ) async {
+    final playback = TestPlaybackController();
+    addTearDown(playback.dispose);
+    var calls = 0;
+    await tester.pumpWidget(host(playback, (id) async {
+      if (++calls == 1) throw StateError('offline');
+      return Track(id: id, title: 'Recovered track');
+    }));
+    await tester.pumpAndSettle();
+    expect(find.byType(SoundifyErrorState), findsOneWidget);
+    await tester.tap(find.text('تلاش مجدد'));
+    await tester.pumpAndSettle();
+    expect(calls, 2);
+    expect(find.byType(SoundifyErrorState), findsNothing);
+    expect(find.text('Recovered track'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

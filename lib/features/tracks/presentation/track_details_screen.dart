@@ -5,6 +5,7 @@ import 'package:soundify/core/design_system/responsive_layout.dart';
 import 'package:soundify/core/design_system/sizing.dart';
 import 'package:soundify/core/widgets/soundify_app_bar.dart';
 import 'package:soundify/core/widgets/soundify_busy_indicator.dart';
+import 'package:soundify/core/widgets/soundify_state_view.dart';
 
 import '../data/models/track.dart';
 import '../providers/tracks_providers.dart';
@@ -32,21 +33,11 @@ class TrackDetailsScreen extends ConsumerWidget {
           child: SoundifyBusyIndicator(label: 'در حال دریافت اطلاعات آهنگ'),
         ),
         error: (error, stackTrace) => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.cloud_off_outlined, size: 48),
-              const SizedBox(height: 16),
-              const Text('اطلاعات آهنگ دریافت نشد'),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: () {
-                  ref.invalidate(trackDetailsProvider(id));
-                },
-                icon: const Icon(Icons.refresh),
-                label: const Text('تلاش مجدد'),
-              ),
-            ],
+          child: SingleChildScrollView(
+            child: SoundifyErrorState(
+              title: 'اطلاعات آهنگ دریافت نشد',
+              onRetry: () => ref.invalidate(trackDetailsProvider(id)),
+            ),
           ),
         ),
         data: (track) => _TrackDetailsContent(track: track),
