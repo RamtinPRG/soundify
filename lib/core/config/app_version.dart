@@ -3,6 +3,6 @@
 abstract final class SoundifyVersion {
   static const release = String.fromEnvironment(
     'SOUNDIFY_VERSION',
-    defaultValue: '1.0.0+1',
+    defaultValue: '2.0.0+2',
   );
 }
