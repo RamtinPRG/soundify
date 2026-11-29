@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/player/presentation/widgets/mini_player.dart';
+import 'widgets/soundify_bottom_navigation.dart';
 
 class MainShellScreen extends StatelessWidget {
   const MainShellScreen({super.key, required this.navigationShell});
@@ -25,28 +26,9 @@ class MainShellScreen extends StatelessWidget {
         children: [
           const MiniPlayer(),
 
-          NavigationBar(
+          SoundifyBottomNavigation(
             selectedIndex: navigationShell.currentIndex,
             onDestinationSelected: _switchTab,
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home),
-                label: 'خانه',
-              ),
-
-              NavigationDestination(
-                icon: Icon(Icons.search_outlined),
-                selectedIcon: Icon(Icons.search),
-                label: 'جستجو',
-              ),
-
-              NavigationDestination(
-                icon: Icon(Icons.library_music_outlined),
-                selectedIcon: Icon(Icons.library_music),
-                label: 'کتابخانه',
-              ),
-            ],
           ),
         ],
       ),

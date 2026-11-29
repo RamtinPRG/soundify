@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:soundify/app.dart';
+import 'package:soundify/core/router/widgets/soundify_bottom_navigation.dart';
 import 'package:soundify/core/storage/token_storage.dart';
 
 import 'package:soundify/features/favorites/providers/favorites_providers.dart';
@@ -66,20 +67,20 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    final navBar = find.byType(NavigationBar);
+    final navBar = find.byType(SoundifyBottomNavigation);
 
     // Home is initially selected.
     expect(navBar, findsOneWidget);
 
-    expect(tester.widget<NavigationBar>(navBar).selectedIndex, 0);
+    expect(tester.widget<SoundifyBottomNavigation>(navBar).selectedIndex, 0);
 
     expect(find.text('موسیقی برای هر لحظه'), findsOneWidget);
 
     // Switch to Library.
-    await tester.tap(find.text('کتابخانه').last);
+    await tester.tap(find.byKey(const ValueKey('soundify-nav-library')));
     await tester.pumpAndSettle();
 
-    expect(tester.widget<NavigationBar>(navBar).selectedIndex, 2);
+    expect(tester.widget<SoundifyBottomNavigation>(navBar).selectedIndex, 2);
 
     // Verify the new Library screen.
     expect(find.text('آهنگ‌های موردعلاقه'), findsOneWidget);
@@ -90,10 +91,10 @@ void main() {
     );
 
     // Return to Home.
-    await tester.tap(find.text('خانه'));
+    await tester.tap(find.byKey(const ValueKey('soundify-nav-home')));
     await tester.pumpAndSettle();
 
-    expect(tester.widget<NavigationBar>(navBar).selectedIndex, 0);
+    expect(tester.widget<SoundifyBottomNavigation>(navBar).selectedIndex, 0);
 
     expect(find.text('موسیقی برای هر لحظه'), findsOneWidget);
   });
