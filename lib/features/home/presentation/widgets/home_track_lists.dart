@@ -7,13 +7,13 @@ import 'package:soundify/core/design_system/shapes.dart';
 import 'package:soundify/core/design_system/spacing.dart';
 import 'package:soundify/core/design_system/text_formatters.dart';
 import 'package:soundify/core/design_system/typography.dart';
-import 'package:soundify/core/widgets/soundify_metadata_text.dart';
 import 'package:soundify/core/widgets/soundify_skeleton.dart';
 
 import '../../../tracks/data/models/paginated_tracks.dart';
 import '../../../tracks/data/models/track.dart';
 import '../../../tracks/presentation/track_formatters.dart';
 import '../../../tracks/presentation/widgets/track_artwork.dart';
+import '../../../tracks/presentation/widgets/track_music_card.dart';
 
 // Both the loaded carousel and its skeleton use the same geometry.
 class _FeaturedGeometry {
@@ -166,7 +166,7 @@ class _HomeFeaturedTrackListState extends State<HomeFeaturedTrackList> {
                     final track = widget.tracks[index];
                     return SizedBox(
                       width: geometry.width,
-                      child: _FeaturedCard(
+                      child: TrackMusicCard(
                         key: ValueKey('featured-card-${track.id}'),
                         track: track,
                         artworkSize: geometry.artwork,
@@ -198,58 +198,6 @@ class _HomeFeaturedTrackListState extends State<HomeFeaturedTrackList> {
           ],
         );
       },
-    );
-  }
-}
-
-class _FeaturedCard extends StatelessWidget {
-  const _FeaturedCard({
-    super.key,
-    required this.track,
-    required this.artworkSize,
-    required this.onTap,
-  });
-
-  final Track track;
-  final double artworkSize;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(SoundifySpacing.xs),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: TrackArtwork(
-                  track: track,
-                  size: artworkSize,
-                  borderRadius: SoundifyShapes.md,
-                ),
-              ),
-              const SizedBox(height: SoundifySpacing.sm),
-              SoundifyMetadataText(
-                track.title ?? 'بدون عنوان',
-                style: SoundifyTypography.title,
-              ),
-              const SizedBox(height: SoundifySpacing.xxs),
-              SoundifyMetadataText(
-                track.artist ?? 'هنرمند نامشخص',
-                style: SoundifyTypography.bodySmall.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

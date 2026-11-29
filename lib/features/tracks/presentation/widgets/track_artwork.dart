@@ -1,14 +1,21 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
+import 'package:soundify/core/design_system/colors.dart';
+import 'package:soundify/core/design_system/shapes.dart';
 
 import '../../data/models/track.dart';
 
+/// Square decorative artwork. The surrounding music metadata supplies the
+/// accessible name; missing, loading and failed artwork retain its dimensions.
 class TrackArtwork extends StatelessWidget {
   const TrackArtwork({
     super.key,
     required this.track,
     this.size = 60,
-    this.borderRadius = 12,
-  });
+    this.borderRadius = SoundifyShapes.md,
+  }) : assert(size >= 0),
+       assert(borderRadius >= 0);
 
   final Track track;
   final double size;
@@ -18,31 +25,109 @@ class TrackArtwork extends StatelessWidget {
   Widget build(BuildContext context) {
     final url = track.coverUrl?.trim();
     final uri = url == null ? null : Uri.tryParse(url);
-
     final validUrl =
         uri != null && uri.scheme == 'https' && uri.host.isNotEmpty;
 
-    Widget placeholder() {
-      return ColoredBox(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        child: const Center(child: Icon(Icons.music_note, size: 32)),
-      );
-    }
+    Widget placeholder() => _ArtworkPlaceholder(track: track, size: size);
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(borderRadius),
-      child: SizedBox(
-        width: size,
-        height: size,
-        child: validUrl
-            ? Image.network(
-                url!,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return placeholder();
-                },
-              )
-            : placeholder(),
+    return ExcludeSemantics(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(borderRadius),
+        child: SizedBox.square(
+          dimension: size,
+          child: validUrl
+              ? Image.network(
+                  url!,
+                  key: ValueKey(url),
+                  fit: BoxFit.cover,
+                  excludeFromSemantics: true,
+                  frameBuilder: (context, child, frame, synchronouslyLoaded) {
+                    if (synchronouslyLoaded || frame != null) return child;
+                    return placeholder();
+                  },
+                  errorBuilder: (context, error, stackTrace) => placeholder(),
+                )
+              : placeholder(),
+        ),
+      ),
+    );
+  }
+}
+
+class _ArtworkPlaceholder extends StatelessWidget {
+  const _ArtworkPlaceholder({required this.track, required this.size});
+
+  final Track track;
+  final double size;
+
+  static const _palettes = [
+    (SoundifyColors.featured, SoundifyColors.onFeatured),
+    (SoundifyColors.latest, SoundifyColors.onLatest),
+    (SoundifyColors.shortest, SoundifyColors.onShortest),
+    (SoundifyColors.longest, SoundifyColors.onLongest),
+    (SoundifyColors.allTracks, SoundifyColors.onAllTracks),
+  ];
+
+  (Color, Color) get _palette {
+    final album = track.album?.trim() ?? '';
+    final artist = track.artist?.trim() ?? '';
+    final seed = album.isEmpty
+        ? track.id
+        : '${artist.toLowerCase()}\u0000${album.toLowerCase()}';
+    // A bounded, deterministic hash: identical metadata produces the same
+    // palette across runs, without relying on String.hashCode or randomness.
+    var index = 0;
+    for (final rune in seed.runes) {
+      index = (index * 31 + rune) % _palettes.length;
+    }
+    return _palettes[index];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final (background, accent) = _palette;
+    final iconSize = math.min(size, (size * 0.34).clamp(12.0, 48.0).toDouble());
+    return DecoratedBox(
+      key: const ValueKey('track-artwork-placeholder'),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [background, SoundifyColors.canvas],
+        ),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Use the actual available size, including when a narrow parent
+          // constrains the requested artwork dimension.
+          final side = math.min(constraints.maxWidth, constraints.maxHeight);
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              if (side >= 80)
+                for (final fraction in [0.84, 0.67, 0.50])
+                  Center(
+                    child: Container(
+                      width: side * fraction,
+                      height: side * fraction,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: accent.withValues(alpha: 0.22),
+                        ),
+                      ),
+                    ),
+                  ),
+              Center(
+                child: Icon(
+                  Icons.music_note,
+                  size: math.min(iconSize, side),
+                  color: accent,
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
