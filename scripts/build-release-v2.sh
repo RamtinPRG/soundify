@@ -51,15 +51,37 @@ echo 'Reference APK signature verified. Running release checks...'
 
 flutter pub get
 bash scripts/check-ui-v2.sh
-flutter build apk --release --target-platform android-arm64 \
+flutter build apk --release \
+    --split-per-abi \
+    --target-platform android-arm64 \
     --build-name=2.0.0 --build-number=2 \
     --dart-define=SOUNDIFY_VERSION=2.0.0+2
-apk=build/app/outputs/flutter-apk/app-release.apk
+
+apk=build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 [[ -s "$apk" ]]
 new_badging=$(aapt dump badging "$apk")
 printf '%s\n' "$new_badging" | grep -E '^package: |^native-code: '
-grep -Eq "^package: name='com\.example\.soundify' versionCode='2' versionName='2\.0\.0'([[:space:]]|$)" <<< "$new_badging"
-grep -Eq "^native-code:[[:space:]]+'arm64-v8a'[[:space:]]*$" <<< "$new_badging"
+if ! grep -Eq "^package: name='com\.example\.soundify' versionCode='2' versionName='2\.0\.0'([[:space:]]|$)" <<< "$new_badging"; then
+    echo 'Unexpected APK package or version metadata.' >&2
+    exit 1
+fi
+
+if ! grep -Eq "^native-code:[[:space:]]+'arm64-v8a'[[:space:]]*$" <<< "$new_badging"; then
+    echo 'Expected an ARM64-only APK.' >&2
+    exit 1
+fi
+
+echo 'APK metadata and architecture verified.'
+echo 'Verifying new APK signing certificate...'
+
+new_cert=$(certificates "$apk")
+
+[[ "$old_cert" == "$new_cert" ]] || {
+    echo 'Release signer differs from v1; do not distribute.' >&2
+    exit 1
+}
+
+echo 'Signing certificate matches v1.'
 new_cert=$(certificates "$apk")
 [[ "$old_cert" == "$new_cert" ]] || { echo 'Release signer differs from v1; do not distribute.' >&2; exit 1; }
 [[ -z $(git status --porcelain) ]] || { echo 'Build changed tracked files or created untracked files; inspect before releasing.' >&2; exit 1; }
