@@ -30,21 +30,24 @@ void main() {
     tester,
   ) async {
     final handle = tester.ensureSemantics();
-    addTearDown(handle.dispose);
-    await tester.pumpWidget(const MaterialApp(
-      home: MediaQuery(
-        data: MediaQueryData(disableAnimations: true),
-        child: Center(child: SoundifyBusyIndicator(label: 'Loading music')),
-      ),
-    ));
-    final indicator = find.byType(SoundifyBusyIndicator);
-    final semantics = tester.widget<Semantics>(find.descendant(
-      of: indicator,
-      matching: find.byType(Semantics),
-    ).first);
-    expect(semantics.properties.liveRegion, isTrue);
-    expect(find.bySemanticsLabel('Loading music'), findsOneWidget);
-    expect(find.byIcon(Icons.hourglass_empty_rounded), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    try {
+      await tester.pumpWidget(const MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(disableAnimations: true),
+          child: Center(child: SoundifyBusyIndicator(label: 'Loading music')),
+        ),
+      ));
+      final indicator = find.byType(SoundifyBusyIndicator);
+      final semantics = tester.widget<Semantics>(find.descendant(
+        of: indicator,
+        matching: find.byType(Semantics),
+      ).first);
+      expect(semantics.properties.liveRegion, isTrue);
+      expect(find.bySemanticsLabel('Loading music'), findsOneWidget);
+      expect(find.byIcon(Icons.hourglass_empty_rounded), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    } finally {
+      handle.dispose();
+    }
   });
 }
