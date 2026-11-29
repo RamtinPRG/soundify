@@ -54,6 +54,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     try {
       final form = await showDialog<PlaylistFormData>(
         context: context,
+        animationStyle: SoundifyMotion.overlayStyleOf(context),
         builder: (context) => const PlaylistFormDialog(),
       );
 

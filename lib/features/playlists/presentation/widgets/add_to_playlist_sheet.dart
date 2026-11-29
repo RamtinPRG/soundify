@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:soundify/core/design_system/motion.dart';
 import 'package:soundify/core/widgets/soundify_snackbar.dart';
 
 import '../../data/models/playlist.dart';
@@ -15,6 +16,7 @@ class AddToPlaylistButton extends StatelessWidget {
     final playlistName = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
+      sheetAnimationStyle: SoundifyMotion.overlayStyleOf(context),
       useSafeArea: true,
       isDismissible: false,
       enableDrag: false,

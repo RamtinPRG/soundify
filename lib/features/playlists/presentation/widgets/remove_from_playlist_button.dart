@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:soundify/core/design_system/motion.dart';
 import 'package:soundify/core/widgets/soundify_snackbar.dart';
 
 import '../../data/repositories/playlists_repository.dart';
@@ -29,6 +30,7 @@ class _RemoveFromPlaylistButtonState
 
     final confirmed = await showDialog<bool>(
       context: context,
+      animationStyle: SoundifyMotion.overlayStyleOf(context),
       builder: (dialogContext) => AlertDialog(
         title: const Text('حذف آهنگ'),
         content: const Text(

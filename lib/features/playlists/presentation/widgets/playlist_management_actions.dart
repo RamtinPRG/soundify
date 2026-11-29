@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:soundify/core/design_system/motion.dart';
 import 'package:soundify/core/widgets/soundify_snackbar.dart';
 
 import '../../data/models/playlist.dart';
@@ -33,6 +34,7 @@ class _PlaylistManagementActionsState
     try {
       final form = await showDialog<PlaylistFormData>(
         context: context,
+        animationStyle: SoundifyMotion.overlayStyleOf(context),
         builder: (context) => PlaylistFormDialog(playlist: widget.playlist),
       );
 
@@ -69,6 +71,7 @@ class _PlaylistManagementActionsState
     try {
       final confirmed = await showDialog<bool>(
         context: context,
+        animationStyle: SoundifyMotion.overlayStyleOf(context),
         builder: (dialogContext) => AlertDialog(
           title: const Text('حذف پلی‌لیست'),
           content: Text(

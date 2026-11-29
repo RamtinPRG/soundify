@@ -12,6 +12,7 @@ import 'widgets/profile_settings.dart';
 import 'widgets/application_preferences_dialog.dart';
 import 'widgets/soundify_about_dialog.dart';
 
+import 'package:soundify/core/design_system/motion.dart';
 import 'package:soundify/core/design_system/spacing.dart';
 import 'package:soundify/core/design_system/sizing.dart';
 import 'package:soundify/core/widgets/soundify_content_width.dart';
@@ -44,6 +45,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     final confirmed = await showDialog<bool>(
       context: context,
+      animationStyle: SoundifyMotion.overlayStyleOf(context),
       builder: (context) => AlertDialog(
         title: const Text('خروج از حساب'),
         content: const Text('آیا می‌خواهید از حساب کاربری خود خارج شوید؟'),
@@ -169,10 +171,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   onSecurity: () => context.push('/security'),
                   onPreferences: () => showDialog<void>(
                     context: context,
+                    animationStyle: SoundifyMotion.overlayStyleOf(context),
                     builder: (context) => const ApplicationPreferencesDialog(),
                   ),
                   onAbout: () => showDialog<void>(
                     context: context,
+                    animationStyle: SoundifyMotion.overlayStyleOf(context),
                     builder: (context) => const SoundifyAboutDialog(),
                   ),
                   onLogout: _confirmLogout,
