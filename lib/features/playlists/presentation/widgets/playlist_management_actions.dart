@@ -29,16 +29,14 @@ class _PlaylistManagementActionsState
   Future<void> _editPlaylist() async {
     if (_busy) return;
 
-    final form = await showDialog<PlaylistFormData>(
+    setState(() => _busy = true);
+    try {
+      final form = await showDialog<PlaylistFormData>(
       context: context,
       builder: (context) => PlaylistFormDialog(playlist: widget.playlist),
     );
 
-    if (!mounted || form == null) return;
-
-    setState(() => _busy = true);
-
-    try {
+      if (!mounted || form == null) return;
       await ref
           .read(playlistsRepositoryProvider)
           .updatePlaylist(
@@ -67,7 +65,9 @@ class _PlaylistManagementActionsState
   Future<void> _deletePlaylist() async {
     if (_busy) return;
 
-    final confirmed = await showDialog<bool>(
+    setState(() => _busy = true);
+    try {
+      final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('حذف پلی‌لیست'),
@@ -81,6 +81,10 @@ class _PlaylistManagementActionsState
             child: const Text('انصراف'),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(dialogContext).colorScheme.error,
+              foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+            ),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: const Text('حذف'),
           ),
@@ -88,11 +92,7 @@ class _PlaylistManagementActionsState
       ),
     );
 
-    if (!mounted || confirmed != true) return;
-
-    setState(() => _busy = true);
-
-    try {
+      if (!mounted || confirmed != true) return;
       await ref
           .read(playlistsRepositoryProvider)
           .deletePlaylist(widget.playlist.id);
@@ -121,24 +121,37 @@ class _PlaylistManagementActionsState
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: _busy ? null : _editPlaylist,
-            icon: const Icon(Icons.edit_outlined),
-            label: const Text('ویرایش'),
+    return Align(
+      alignment: AlignmentDirectional.centerEnd,
+      child: PopupMenuButton<_PlaylistAction>(
+        tooltip: 'گزینه‌های پلی‌لیست',
+        enabled: !_busy,
+        icon: const Icon(Icons.more_horiz),
+        onSelected: (action) async {
+          switch (action) {
+            case _PlaylistAction.edit:
+              await _editPlaylist();
+            case _PlaylistAction.delete:
+              await _deletePlaylist();
+          }
+        },
+        itemBuilder: (context) => [
+          const PopupMenuItem(
+            value: _PlaylistAction.edit,
+            child: ListTile(leading: Icon(Icons.edit_outlined), title: Text('ویرایش'), contentPadding: EdgeInsets.zero),
           ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: _busy ? null : _deletePlaylist,
-            icon: const Icon(Icons.delete_outline),
-            label: const Text('حذف'),
+          PopupMenuItem(
+            value: _PlaylistAction.delete,
+            child: ListTile(
+              leading: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
+              title: Text('حذف', style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              contentPadding: EdgeInsets.zero,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
+
+enum _PlaylistAction { edit, delete }
