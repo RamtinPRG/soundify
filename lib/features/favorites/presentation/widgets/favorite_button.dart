@@ -1,5 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:soundify/core/design_system/colors.dart';
+import 'package:soundify/core/design_system/motion.dart';
+import 'package:soundify/core/design_system/sizing.dart';
+
+import '../../../search/presentation/artist_search_provider.dart';
 
 import '../../../playlists/providers/playlists_providers.dart';
 import '../../../tracks/data/models/track.dart';
@@ -10,9 +15,12 @@ import '../../data/favorites_repository.dart';
 import '../../providers/favorites_providers.dart';
 
 class FavoriteButton extends ConsumerStatefulWidget {
-  const FavoriteButton({super.key, required this.track});
+  const FavoriteButton({super.key, required this.track, this.knownFavorite});
 
   final Track track;
+  // A row in the favorites collection is known to be a favorite even if
+  // the endpoint omits is_favorite.
+  final bool? knownFavorite;
 
   @override
   ConsumerState<FavoriteButton> createState() => _FavoriteButtonState();
@@ -25,7 +33,7 @@ class _FavoriteButtonState extends ConsumerState<FavoriteButton> {
   @override
   void initState() {
     super.initState();
-    _isFavorite = widget.track.isFavorite;
+    _isFavorite = widget.knownFavorite ?? widget.track.isFavorite;
   }
 
   @override
@@ -33,8 +41,9 @@ class _FavoriteButtonState extends ConsumerState<FavoriteButton> {
     super.didUpdateWidget(oldWidget);
 
     if (oldWidget.track.id != widget.track.id ||
-        oldWidget.track.isFavorite != widget.track.isFavorite) {
-      _isFavorite = widget.track.isFavorite;
+        oldWidget.track.isFavorite != widget.track.isFavorite ||
+        oldWidget.knownFavorite != widget.knownFavorite) {
+      _isFavorite = widget.knownFavorite ?? widget.track.isFavorite;
     }
   }
 
@@ -67,6 +76,7 @@ class _FavoriteButtonState extends ConsumerState<FavoriteButton> {
       ref.invalidate(latestTracksProvider);
       ref.invalidate(featuredTracksProvider);
       ref.invalidate(searchTracksProvider);
+      ref.invalidate(artistSearchTracksProvider);
       ref.invalidate(favoriteTracksProvider);
       ref.invalidate(categoryTracksProvider);
       ref.invalidate(playlistDetailsProvider);
@@ -98,26 +108,34 @@ class _FavoriteButtonState extends ConsumerState<FavoriteButton> {
   @override
   Widget build(BuildContext context) {
     final isFavorite = _isFavorite;
-
-    return IconButton(
-      tooltip: isFavorite == null
-          ? 'وضعیت علاقه‌مندی نامشخص است'
-          : isFavorite
-          ? 'حذف از علاقه‌مندی‌ها'
-          : 'افزودن به علاقه‌مندی‌ها',
-      onPressed: _busy || isFavorite == null ? null : _toggleFavorite,
-      icon: _busy
-          ? const SizedBox(
-              width: 24,
-              height: 24,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          : Icon(
-              isFavorite == true ? Icons.favorite : Icons.favorite_border,
-              color: isFavorite == true
-                  ? Theme.of(context).colorScheme.error
-                  : null,
-            ),
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    return Semantics(
+      toggled: isFavorite,
+      child: IconButton(
+        tooltip: isFavorite == null
+            ? 'وضعیت علاقه‌مندی نامشخص است'
+            : isFavorite
+            ? 'حذف از علاقه‌مندی‌ها'
+            : 'افزودن به علاقه‌مندی‌ها',
+        onPressed: _busy || isFavorite == null ? null : _toggleFavorite,
+        style: IconButton.styleFrom(minimumSize: const Size.square(SoundifySizing.touchTarget)),
+        icon: AnimatedSwitcher(
+          duration: SoundifyMotion.durationOf(context, SoundifyMotion.standard),
+          transitionBuilder: (child, animation) => ScaleTransition(
+            scale: animation.drive(Tween<double>(begin: 0.85, end: 1)),
+            child: FadeTransition(opacity: animation, child: child),
+          ),
+          child: _busy
+              ? reducedMotion
+                  ? const Icon(Icons.hourglass_empty_rounded, key: ValueKey('favorite-busy-static'))
+                  : const SizedBox.square(key: ValueKey('favorite-busy'), dimension: 24, child: CircularProgressIndicator(strokeWidth: 2))
+              : Icon(
+                  isFavorite == true ? Icons.favorite : Icons.favorite_border,
+                  key: ValueKey(isFavorite),
+                  color: isFavorite == true ? SoundifyColors.favorite : null,
+                ),
+        ),
+      ),
     );
   }
 }

@@ -10,6 +10,7 @@ import 'package:soundify/core/widgets/soundify_state_view.dart';
 import '../../library/presentation/widgets/library_count.dart';
 import '../../tracks/presentation/widgets/soundify_track_tile.dart';
 import '../providers/favorites_providers.dart';
+import 'widgets/favorite_button.dart';
 
 class FavoritesTab extends ConsumerWidget {
   const FavoritesTab({super.key, required this.page, required this.onPageChanged});
@@ -79,6 +80,11 @@ class FavoritesTab extends ConsumerWidget {
                     key: ValueKey('favorite-${track.id}-$index'),
                     track: track,
                     showAlbum: true,
+                    action: FavoriteButton(
+                      key: ValueKey('favorite-action-${track.id}-$index'),
+                      track: track,
+                      knownFavorite: true,
+                    ),
                     subtitleMaxLines: 2,
                     onTap: () => context.push('/tracks/${Uri.encodeComponent(track.id)}'),
                   );
