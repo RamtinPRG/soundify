@@ -19,6 +19,7 @@ class SoundifyBusyIndicator extends StatelessWidget {
         !TickerMode.valuesOf(context).enabled;
     return Semantics(
       label: label,
+      liveRegion: true,
       child: ExcludeSemantics(
         child: SizedBox.square(
           dimension: size,
