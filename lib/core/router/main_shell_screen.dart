@@ -2,7 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/player/presentation/widgets/mini_player.dart';
-import 'widgets/soundify_bottom_navigation.dart';
+import 'widgets/soundify_adaptive_shell.dart';
 
 class MainShellScreen extends StatelessWidget {
   const MainShellScreen({super.key, required this.navigationShell});
@@ -18,20 +18,11 @@ class MainShellScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return SoundifyAdaptiveShell(
+      selectedIndex: navigationShell.currentIndex,
+      onDestinationSelected: _switchTab,
       body: navigationShell,
-
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const MiniPlayer(),
-
-          SoundifyBottomNavigation(
-            selectedIndex: navigationShell.currentIndex,
-            onDestinationSelected: _switchTab,
-          ),
-        ],
-      ),
+      miniPlayer: const MiniPlayer(),
     );
   }
 }

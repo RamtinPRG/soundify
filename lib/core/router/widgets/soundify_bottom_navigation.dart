@@ -73,6 +73,55 @@ class SoundifyBottomNavigation extends StatelessWidget {
   }
 }
 
+/// Uses the same destination widgets and semantics as the compact bar.
+class SoundifyNavigationRail extends StatelessWidget {
+  const SoundifyNavigationRail({
+    super.key,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+  }) : assert(selectedIndex >= 0 && selectedIndex < 3);
+
+  final int selectedIndex;
+  final ValueChanged<int> onDestinationSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final destinations = SoundifyBottomNavigation._destinations;
+
+    return Material(
+      color: colors.surface,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: BorderDirectional(
+            end: BorderSide(color: colors.outlineVariant),
+          ),
+        ),
+        child: SafeArea(
+          bottom: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(vertical: SoundifySpacing.xs),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < destinations.length; i++)
+                  _Destination(
+                    id: destinations[i].id,
+                    label: destinations[i].label,
+                    icon: destinations[i].icon,
+                    selectedIcon: destinations[i].selected,
+                    selected: selectedIndex == i,
+                    onTap: () => onDestinationSelected(i),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _Destination extends StatelessWidget {
   const _Destination({
     required this.id,

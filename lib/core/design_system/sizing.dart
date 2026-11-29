@@ -20,6 +20,11 @@ abstract final class SoundifySizing {
   static const double playerArtworkMax = 400;
   static const double trackRowMinHeight = 72;
   static const double wideLayoutBreakpoint = 600;
+  static const double navigationRailBreakpoint = 840;
+  static const double navigationRailWidth = 100;
+  static const double browsingContentMaxWidth = 1120;
+  static const double playerContentMaxWidth = 640;
+  static const double detailContentMaxWidth = 520;
   static const double categoryCardMinWidth = 144;
   static const double dragHandleWidth = 32;
   static const double dragHandleHeight = 4;

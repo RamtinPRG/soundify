@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:soundify/core/design_system/responsive_layout.dart';
+import 'package:soundify/core/design_system/sizing.dart';
 import 'package:soundify/core/widgets/soundify_app_bar.dart';
 
 import '../data/models/track.dart';
@@ -59,14 +61,25 @@ class _TrackDetailsContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520),
+        constraints: const BoxConstraints(
+          maxWidth: SoundifySizing.detailContentMaxWidth,
+        ),
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Center(
-                child: TrackArtwork(track: track, size: 252, borderRadius: 20),
+                child: LayoutBuilder(
+                  builder: (context, constraints) => TrackArtwork(
+                    track: track,
+                    size: SoundifyLayout.artworkSize(
+                      availableWidth: constraints.maxWidth,
+                      maximum: SoundifySizing.detailArtworkMax,
+                    ),
+                    borderRadius: 20,
+                  ),
+                ),
               ),
 
               const SizedBox(height: 32),

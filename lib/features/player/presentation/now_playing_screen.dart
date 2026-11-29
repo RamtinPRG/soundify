@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/design_system/responsive_layout.dart';
+import '../../../core/design_system/sizing.dart';
+import '../../../core/widgets/soundify_content_width.dart';
 import '../../tracks/data/models/track.dart';
 import '../../tracks/presentation/widgets/track_artwork.dart';
 import '../../tracks/presentation/track_formatters.dart';
@@ -20,85 +23,88 @@ class NowPlayingScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('در حال پخش'), centerTitle: true),
       body: SafeArea(
-        child: ListenableBuilder(
-          listenable: controller,
-          builder: (context, child) {
-            final track = controller.currentTrack;
+        child: SoundifyContentWidth(
+          maxWidth: SoundifySizing.playerContentMaxWidth,
+          child: ListenableBuilder(
+            listenable: controller,
+            builder: (context, child) {
+              final track = controller.currentTrack;
 
-            if (track == null) {
-              return const _EmptyPlayer();
-            }
+              if (track == null) {
+                return const _EmptyPlayer();
+              }
 
-            return CustomScrollView(
-              slivers: [
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      children: [
-                        _TrackHeader(track: track),
+              return CustomScrollView(
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        children: [
+                          _TrackHeader(track: track),
 
-                        const SizedBox(height: 24),
+                          const SizedBox(height: 24),
 
-                        PlaybackEqualizer(
-                          key: ValueKey(controller.currentTrackId),
-                          active:
-                              controller.isPlaying &&
-                              !controller.isBusy &&
-                              !controller.isBuffering &&
-                              !controller.isCompleted,
-                        ),
+                          PlaybackEqualizer(
+                            key: ValueKey(controller.currentTrackId),
+                            active:
+                                controller.isPlaying &&
+                                !controller.isBusy &&
+                                !controller.isBuffering &&
+                                !controller.isCompleted,
+                          ),
 
-                        const SizedBox(height: 16),
+                          const SizedBox(height: 16),
 
-                        PlaybackControls(controller: controller, large: true),
-                      ],
+                          PlaybackControls(controller: controller, large: true),
+                        ],
+                      ),
                     ),
                   ),
-                ),
 
-                const SliverToBoxAdapter(child: Divider()),
+                  const SliverToBoxAdapter(child: Divider()),
 
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'صف پخش',
-                          style: Theme.of(context).textTheme.titleLarge,
-                        ),
-                        Text(
-                          '${(controller.currentIndex ?? 0) + 1}'
-                          ' از ${controller.queue.length}',
-                        ),
-                      ],
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'صف پخش',
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                          Text(
+                            '${(controller.currentIndex ?? 0) + 1}'
+                            ' از ${controller.queue.length}',
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
 
-                SliverList.builder(
-                  itemCount: controller.queue.length,
-                  itemBuilder: (context, index) {
-                    final item = controller.queue[index];
+                  SliverList.builder(
+                    itemCount: controller.queue.length,
+                    itemBuilder: (context, index) {
+                      final item = controller.queue[index];
 
-                    return _QueueTrackTile(
-                      track: item,
-                      index: index,
-                      selected: index == controller.currentIndex,
-                      isPlaying: controller.isPlaying,
-                      onTap: controller.isBusy
-                          ? null
-                          : () => unawaited(controller.jumpTo(index)),
-                    );
-                  },
-                ),
+                      return _QueueTrackTile(
+                        track: item,
+                        index: index,
+                        selected: index == controller.currentIndex,
+                        isPlaying: controller.isPlaying,
+                        onTap: controller.isBusy
+                            ? null
+                            : () => unawaited(controller.jumpTo(index)),
+                      );
+                    },
+                  ),
 
-                const SliverToBoxAdapter(child: SizedBox(height: 24)),
-              ],
-            );
-          },
+                  const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -118,7 +124,11 @@ class _TrackHeader extends StatelessWidget {
       children: [
         LayoutBuilder(
           builder: (context, constraints) {
-            final size = constraints.maxWidth.clamp(0.0, 340.0).toDouble();
+            final size = SoundifyLayout.artworkSize(
+              availableWidth: constraints.maxWidth,
+              maximum: SoundifySizing.playerArtworkMax,
+              viewportHeight: MediaQuery.sizeOf(context).height,
+            );
 
             return TrackArtwork(track: track, size: size);
           },

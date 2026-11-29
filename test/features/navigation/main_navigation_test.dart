@@ -29,6 +29,9 @@ class FakeTokenStorage extends TokenStorage {
 
 void main() {
   testWidgets('Switches between Home and Library tabs', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(430, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
     final playback = TestPlaybackController();
 
     addTearDown(playback.dispose);
@@ -97,5 +100,25 @@ void main() {
     expect(tester.widget<SoundifyBottomNavigation>(navBar).selectedIndex, 0);
 
     expect(find.text('موسیقی برای هر لحظه'), findsOneWidget);
+
+    // Change the available width while the real router is mounted.
+    await tester.binding.setSurfaceSize(const Size(1000, 800));
+    await tester.pumpAndSettle();
+    final rail = find.byType(SoundifyNavigationRail);
+    expect(navBar, findsNothing);
+    expect(tester.widget<SoundifyNavigationRail>(rail).selectedIndex, 0);
+    expect(find.text('موسیقی برای هر لحظه'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('soundify-nav-library')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<SoundifyNavigationRail>(rail).selectedIndex, 2);
+    expect(find.text('آهنگ‌های موردعلاقه'), findsOneWidget);
+
+    await tester.binding.setSurfaceSize(const Size(430, 1000));
+    await tester.pumpAndSettle();
+    expect(rail, findsNothing);
+    expect(tester.widget<SoundifyBottomNavigation>(navBar).selectedIndex, 2);
+    expect(find.text('آهنگ‌های موردعلاقه'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
