@@ -157,24 +157,49 @@ class _DetailRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final valueText = SoundifyMetadataText(
+      value,
+      maxLines: null,
+      overflow: TextOverflow.visible,
+      textAlign: TextAlign.end,
+      textDirection: textDirection,
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Row(
-        children: [
-          Icon(icon),
-          const SizedBox(width: 12),
-          Text(label),
-          const SizedBox(width: 16),
-          Expanded(
-            child: SoundifyMetadataText(
-              value,
-              maxLines: null,
-              overflow: TextOverflow.visible,
-              textAlign: TextAlign.end,
-              textDirection: textDirection,
-            ),
-          ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final largeText = MediaQuery.textScalerOf(context).scale(14) >= 21;
+          final stacked = constraints.maxWidth < 280 || largeText;
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon),
+              const SizedBox(width: 12),
+              Expanded(
+                child: stacked
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(label),
+                          const SizedBox(height: 4),
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: valueText,
+                          ),
+                        ],
+                      )
+                    : Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Flexible(child: Text(label)),
+                          const SizedBox(width: 16),
+                          Expanded(child: valueText),
+                        ],
+                      ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

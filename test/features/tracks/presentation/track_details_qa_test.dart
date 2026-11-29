@@ -78,4 +78,26 @@ void main() {
         TextDirection.ltr);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('Narrow enlarged-text details stack metadata without overflow', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final playback = TestPlaybackController();
+    addTearDown(playback.dispose);
+    const album = 'A long album title with several words';
+    await tester.pumpWidget(host(playback, (id) async => Track(
+      id: id,
+      title: 'A song',
+      album: album,
+      durationSeconds: 90,
+    ), scale: 2));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(album));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.text(album)).dy,
+        greaterThan(tester.getTopLeft(find.text('آلبوم')).dy));
+    expect(find.text(album).hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
