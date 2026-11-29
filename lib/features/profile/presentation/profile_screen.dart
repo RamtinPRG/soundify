@@ -4,11 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:soundify/core/auth/logout_action.dart';
 import 'package:soundify/core/widgets/soundify_app_bar.dart';
-import 'package:soundify/core/widgets/soundify_forward_chevron.dart';
 import 'package:soundify/features/player/presentation/widgets/mini_player.dart';
 
 import '../providers/profile_providers.dart';
 import 'widgets/profile_header.dart';
+import 'widgets/profile_settings.dart';
 import 'package:soundify/core/design_system/spacing.dart';
 import 'package:soundify/core/design_system/sizing.dart';
 import 'package:soundify/core/widgets/soundify_content_width.dart';
@@ -37,6 +37,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   Future<void> _confirmLogout() async {
     if (_loggingOut) return;
+    setState(() => _loggingOut = true);
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -60,11 +61,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ),
     );
 
-    if (!mounted || confirmed != true) return;
-
-    setState(() {
-      _loggingOut = true;
-    });
+    if (!mounted) return;
+    if (confirmed != true) {
+      setState(() => _loggingOut = false);
+      return;
+    }
 
     try {
       await logoutCurrentUser(context, ref);
@@ -80,8 +81,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final profile = ref.watch(userProfileProvider);
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
 
     return Scaffold(
       appBar: SoundifyAppBar(
@@ -162,46 +161,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
               const SizedBox(height: 24),
 
-              Text('تنظیمات', style: theme.textTheme.titleMedium),
-
-              const SizedBox(height: 12),
-
-              Card(
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: const Icon(Icons.security_rounded),
-                      title: const Text('تنظیمات امنیتی'),
-                      subtitle: const Text(
-                        'احراز هویت بیومتریک و امنیت دستگاه',
-                      ),
-                      trailing: const SoundifyForwardChevron(),
-                      onTap: _loggingOut
-                          ? null
-                          : () {
-                              context.push('/security');
-                            },
-                    ),
-
-                    const Divider(height: 1),
-
-                    ListTile(
-                      leading: _loggingOut
-                          ? const SizedBox(
-                              width: 24,
-                              height: 24,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Icon(Icons.logout_rounded, color: colors.error),
-                      title: Text(
-                        'خروج از حساب کاربری',
-                        style: TextStyle(color: colors.error),
-                      ),
-                      enabled: !_loggingOut,
-                      onTap: _confirmLogout,
-                    ),
-                  ],
-                ),
+              ProfileSettings(
+                busy: _loggingOut,
+                onSecurity: () => context.push('/security'),
+                onLogout: _confirmLogout,
               ),
 
               const SizedBox(height: 16),
