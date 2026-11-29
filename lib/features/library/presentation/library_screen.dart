@@ -2,10 +2,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:soundify/core/design_system/motion.dart';
+import 'package:soundify/core/design_system/sizing.dart';
+import 'package:soundify/core/design_system/spacing.dart';
 import 'package:soundify/core/widgets/soundify_app_bar.dart';
+import 'package:soundify/core/widgets/soundify_content_width.dart';
+import 'package:soundify/core/widgets/soundify_pagination.dart';
+import 'package:soundify/core/widgets/soundify_section_header.dart';
+import 'package:soundify/core/widgets/soundify_skeleton.dart';
+import 'package:soundify/core/widgets/soundify_state_view.dart';
 import 'package:soundify/core/widgets/soundify_forward_chevron.dart';
 
 import '../../favorites/providers/favorites_providers.dart';
+import 'widgets/library_count.dart';
 import '../../playlists/data/models/playlist.dart';
 import '../../playlists/providers/playlists_providers.dart';
 import '../../tracks/data/models/track.dart';
@@ -70,7 +79,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
       });
 
       // Switch to Playlists to show the new item.
-      _tabController.animateTo(1);
+      _tabController.animateTo(
+        1,
+        duration: SoundifyMotion.durationOf(context, SoundifyMotion.standard),
+      );
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('پلی‌لیست با موفقیت ساخته شد')),
@@ -110,13 +122,17 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
         ],
         bottom: TabBar(
           controller: _tabController,
+          isScrollable: true,
+          tabAlignment: TabAlignment.center,
           tabs: const [
             Tab(icon: Icon(Icons.favorite_outline), text: 'علاقه‌مندی‌ها'),
             Tab(icon: Icon(Icons.library_music_outlined), text: 'پلی‌لیست‌ها'),
           ],
         ),
       ),
-      body: TabBarView(
+      body: SoundifyContentWidth(
+        maxWidth: SoundifySizing.browsingContentMaxWidth,
+        child: TabBarView(
         controller: _tabController,
         children: [
           _FavoritesTab(
@@ -132,6 +148,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
             },
           ),
         ],
+        ),
       ),
     );
   }
@@ -152,7 +169,7 @@ class _FavoritesTab extends ConsumerWidget {
     final favorites = ref.watch(favoriteTracksProvider(page));
 
     return favorites.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const _LibraryLoading(),
       error: (error, stackTrace) => _LoadError(
         message: 'دریافت علاقه‌مندی‌ها با مشکل مواجه شد',
         onRetry: () {
@@ -173,20 +190,18 @@ class _FavoritesTab extends ConsumerWidget {
         child: ListView(
           key: PageStorageKey('favorites-page-$page'),
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(SoundifySpacing.md),
           children: [
-            Text(
-              'آهنگ‌های موردعلاقه',
-              style: Theme.of(context).textTheme.titleLarge,
+            SoundifySectionHeader(
+              title: 'آهنگ‌های موردعلاقه',
+              subtitle: libraryCount(result.count, result.results.length),
             ),
-            const SizedBox(height: 8),
-            Text('تعداد: ${result.count ?? result.results.length}'),
             const SizedBox(height: 16),
 
             if (result.results.isEmpty)
-              const _EmptyList(
+              const SoundifyEmptyState(
                 icon: Icons.favorite_border,
-                message: 'هنوز آهنگی را به علاقه‌مندی‌ها اضافه نکرده‌اید',
+                title: 'هنوز آهنگی را به علاقه‌مندی‌ها اضافه نکرده‌اید',
               ),
 
             for (final track in result.results)
@@ -237,7 +252,7 @@ class _PlaylistsTab extends ConsumerWidget {
     final playlists = ref.watch(playlistsProvider(page));
 
     return playlists.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const _LibraryLoading(),
       error: (error, stackTrace) => _LoadError(
         message: 'دریافت پلی‌لیست‌ها با مشکل مواجه شد',
         onRetry: () {
@@ -256,20 +271,18 @@ class _PlaylistsTab extends ConsumerWidget {
         child: ListView(
           key: PageStorageKey('playlists-page-$page'),
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(SoundifySpacing.md),
           children: [
-            Text(
-              'پلی‌لیست‌های من',
-              style: Theme.of(context).textTheme.titleLarge,
+            SoundifySectionHeader(
+              title: 'پلی‌لیست‌های من',
+              subtitle: libraryCount(result.count, result.results.length),
             ),
-            const SizedBox(height: 8),
-            Text('تعداد: ${result.count ?? result.results.length}'),
             const SizedBox(height: 16),
 
             if (result.results.isEmpty)
-              const _EmptyList(
+              const SoundifyEmptyState(
                 icon: Icons.library_music_outlined,
-                message: 'هنوز پلی‌لیستی نساخته‌اید',
+                title: 'هنوز پلی‌لیستی نساخته‌اید',
               ),
 
             for (final playlist in result.results)
@@ -344,43 +357,21 @@ class _PaginationBar extends StatelessWidget {
   final ValueChanged<int> onPageChanged;
 
   @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        OutlinedButton(
-          onPressed: page > 1 ? () => onPageChanged(page - 1) : null,
-          child: const Text('قبلی'),
-        ),
-        Text('صفحه $page'),
-        FilledButton(
-          onPressed: hasNextPage ? () => onPageChanged(page + 1) : null,
-          child: const Text('بعدی'),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => SoundifyPagination(
+    page: page,
+    onPrevious: page > 1 ? () => onPageChanged(page - 1) : null,
+    onNext: hasNextPage ? () => onPageChanged(page + 1) : null,
+  );
 }
 
-class _EmptyList extends StatelessWidget {
-  const _EmptyList({required this.icon, required this.message});
-
-  final IconData icon;
-  final String message;
+class _LibraryLoading extends StatelessWidget {
+  const _LibraryLoading();
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 48),
-      child: Column(
-        children: [
-          Icon(icon, size: 56),
-          const SizedBox(height: 16),
-          Text(message, textAlign: TextAlign.center),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const SingleChildScrollView(
+    padding: EdgeInsets.all(SoundifySpacing.md),
+    child: SoundifyTrackListSkeleton(),
+  );
 }
 
 class _LoadError extends StatelessWidget {
@@ -390,22 +381,9 @@ class _LoadError extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.cloud_off_outlined, size: 48),
-          const SizedBox(height: 16),
-          Text(message, textAlign: TextAlign.center),
-          const SizedBox(height: 16),
-          OutlinedButton.icon(
-            onPressed: onRetry,
-            icon: const Icon(Icons.refresh),
-            label: const Text('تلاش مجدد'),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Center(
+    child: SingleChildScrollView(
+      child: SoundifyErrorState(title: message, onRetry: onRetry),
+    ),
+  );
 }
