@@ -56,6 +56,47 @@ class SoundifyErrorState extends StatelessWidget {
   );
 }
 
+/// Decorative, asset-free illustration shared by error and empty states.
+class SoundifyStateIllustration extends StatelessWidget {
+  const SoundifyStateIllustration({
+    super.key,
+    required this.icon,
+    required this.color,
+  });
+
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 64,
+    child: Stack(
+      alignment: Alignment.center,
+      fit: StackFit.expand,
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(SoundifyShapes.xl),
+            border: Border.all(color: color.withValues(alpha: 0.18)),
+          ),
+        ),
+        Center(
+          child: Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: color.withValues(alpha: 0.25)),
+            ),
+          ),
+        ),
+        Center(child: Icon(icon, color: color, size: 34)),
+      ],
+    ),
+  );
+}
+
 class _StateContent extends StatelessWidget {
   const _StateContent({
     required this.title,
@@ -82,15 +123,7 @@ class _StateContent extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           ExcludeSemantics(
-            child: Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerHigh,
-                borderRadius: BorderRadius.circular(SoundifyShapes.lg),
-              ),
-              child: Icon(icon, color: iconColor, size: 32),
-            ),
+            child: SoundifyStateIllustration(icon: icon, color: iconColor),
           ),
           const SizedBox(height: SoundifySpacing.md),
           Text(
