@@ -17,11 +17,13 @@ void showSoundifyMessage(
       duration: SoundifyMotion.feedbackDuration,
       content: Row(
         children: [
-          ExcludeSemantics(child: Icon(
-            error ? Icons.error_outline : Icons.check_circle_outline,
-            color: error ? colors.error : SoundifyColors.success,
-            size: 20,
-          )),
+          ExcludeSemantics(
+            child: Icon(
+              error ? Icons.error_outline : Icons.check_circle_outline,
+              color: error ? colors.error : SoundifyColors.success,
+              size: 20,
+            ),
+          ),
           const SizedBox(width: SoundifySpacing.sm),
           Expanded(child: Text(message)),
         ],

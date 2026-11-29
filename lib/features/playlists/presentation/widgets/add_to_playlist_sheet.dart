@@ -116,7 +116,11 @@ class _AddToPlaylistSheetState extends ConsumerState<AddToPlaylistSheet> {
 
             Expanded(
               child: playlists.when(
-                loading: () => const Center(child: SoundifyBusyIndicator(label: 'در حال دریافت پلی‌لیست‌ها')),
+                loading: () => const Center(
+                  child: SoundifyBusyIndicator(
+                    label: 'در حال دریافت پلی‌لیست‌ها',
+                  ),
+                ),
 
                 error: (error, stackTrace) => Center(
                   child: Column(
@@ -166,7 +170,9 @@ class _AddToPlaylistSheetState extends ConsumerState<AddToPlaylistSheet> {
                                 '${playlist.trackCount ?? 0} آهنگ',
                               ),
                               trailing: adding
-                                  ? const SoundifyBusyIndicator(label: 'در حال افزودن آهنگ')
+                                  ? const SoundifyBusyIndicator(
+                                      label: 'در حال افزودن آهنگ',
+                                    )
                                   : const Icon(Icons.add_circle_outline),
                               enabled: !busy,
                               onTap: busy ? null : () => _addTrack(playlist),

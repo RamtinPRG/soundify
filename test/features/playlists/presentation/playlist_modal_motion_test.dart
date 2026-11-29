@@ -5,16 +5,24 @@ import 'package:soundify/features/playlists/data/models/playlist.dart';
 import 'package:soundify/features/playlists/presentation/widgets/playlist_management_actions.dart';
 
 void main() {
-  testWidgets('Reduced motion playlist confirmation retains cancellation', (tester) async {
-    await tester.pumpWidget(ProviderScope(child: MaterialApp(
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(disableAnimations: true),
-        child: child!,
+  testWidgets('Reduced motion playlist confirmation retains cancellation', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: child!,
+          ),
+          home: const Scaffold(
+            body: PlaylistManagementActions(
+              playlist: Playlist(id: 7, name: 'Study'),
+            ),
+          ),
+        ),
       ),
-      home: const Scaffold(body: PlaylistManagementActions(
-        playlist: Playlist(id: 7, name: 'Study'),
-      )),
-    )));
+    );
     await tester.tap(find.byTooltip('گزینه‌های پلی‌لیست'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('حذف'));

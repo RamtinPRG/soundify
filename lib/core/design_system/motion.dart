@@ -15,8 +15,8 @@ abstract final class SoundifyMotion {
 
   static Duration durationOf(BuildContext context, Duration duration) =>
       (MediaQuery.maybeOf(context)?.disableAnimations ?? false)
-          ? Duration.zero
-          : duration;
+      ? Duration.zero
+      : duration;
 
   static AnimationStyle overlayStyleOf(BuildContext context) => AnimationStyle(
     duration: durationOf(context, overlayEnter),

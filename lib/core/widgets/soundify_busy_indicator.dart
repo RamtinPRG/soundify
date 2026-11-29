@@ -14,7 +14,8 @@ class SoundifyBusyIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final useStatic = MediaQuery.disableAnimationsOf(context) ||
+    final useStatic =
+        MediaQuery.disableAnimationsOf(context) ||
         !TickerMode.valuesOf(context).enabled;
     return Semantics(
       label: label,

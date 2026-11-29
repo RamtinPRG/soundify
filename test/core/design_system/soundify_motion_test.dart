@@ -11,10 +11,21 @@ void main() {
           child: Builder(
             builder: (context) {
               final style = SoundifyMotion.overlayStyleOf(context);
-              expect(style.duration, reduced ? Duration.zero : SoundifyMotion.overlayEnter);
-              expect(style.reverseDuration, reduced ? Duration.zero : SoundifyMotion.overlayExit);
-              expect(SoundifyMotion.durationOf(context, SoundifyMotion.artworkReveal),
-                  reduced ? Duration.zero : SoundifyMotion.artworkReveal);
+              expect(
+                style.duration,
+                reduced ? Duration.zero : SoundifyMotion.overlayEnter,
+              );
+              expect(
+                style.reverseDuration,
+                reduced ? Duration.zero : SoundifyMotion.overlayExit,
+              );
+              expect(
+                SoundifyMotion.durationOf(
+                  context,
+                  SoundifyMotion.artworkReveal,
+                ),
+                reduced ? Duration.zero : SoundifyMotion.artworkReveal,
+              );
               return const SizedBox();
             },
           ),

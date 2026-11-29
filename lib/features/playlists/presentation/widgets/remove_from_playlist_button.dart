@@ -70,7 +70,11 @@ class _RemoveFromPlaylistButtonState
     } catch (_) {
       if (!mounted) return;
 
-      showSoundifyMessage(context, 'حذف آهنگ انجام نشد. دوباره تلاش کنید.', error: true);
+      showSoundifyMessage(
+        context,
+        'حذف آهنگ انجام نشد. دوباره تلاش کنید.',
+        error: true,
+      );
     } finally {
       if (mounted) {
         setState(() => _busy = false);
