@@ -11,6 +11,7 @@ import 'widgets/profile_header.dart';
 import 'widgets/profile_settings.dart';
 import 'widgets/application_preferences_dialog.dart';
 import 'widgets/soundify_about_dialog.dart';
+
 import 'package:soundify/core/design_system/spacing.dart';
 import 'package:soundify/core/design_system/sizing.dart';
 import 'package:soundify/core/widgets/soundify_content_width.dart';
@@ -104,82 +105,82 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         child: SoundifyContentWidth(
           maxWidth: SoundifySizing.detailContentMaxWidth,
           child: RefreshIndicator(
-          onRefresh: _refresh,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(SoundifySpacing.md),
-            children: [
-              ...profile.when<List<Widget>>(
-                data: (user) => [
-                  ProfileHeader(user: user),
+            onRefresh: _refresh,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(SoundifySpacing.md),
+              children: [
+                ...profile.when<List<Widget>>(
+                  data: (user) => [
+                    ProfileHeader(user: user),
 
-                  const SizedBox(height: 24),
+                    const SizedBox(height: 24),
 
-                  const SoundifySectionHeader(title: 'اطلاعات حساب'),
+                    const SoundifySectionHeader(title: 'اطلاعات حساب'),
 
-                  const SizedBox(height: 12),
+                    const SizedBox(height: 12),
 
-                  Card(
-                    child: Column(
-                      children: [
-                        _InfoTile(
-                          icon: Icons.person_outline,
-                          label: 'نام کاربری',
-                          value: user.username,
-                        ),
+                    Card(
+                      child: Column(
+                        children: [
+                          _InfoTile(
+                            icon: Icons.person_outline,
+                            label: 'نام کاربری',
+                            value: user.username,
+                          ),
 
-                        const Divider(height: 1),
+                          const Divider(height: 1),
 
-                        _InfoTile(
-                          icon: Icons.email_outlined,
-                          label: 'ایمیل',
-                          value: user.email,
-                        ),
+                          _InfoTile(
+                            icon: Icons.email_outlined,
+                            label: 'ایمیل',
+                            value: user.email,
+                          ),
 
-                        const Divider(height: 1),
+                          const Divider(height: 1),
 
-                        _InfoTile(
-                          icon: Icons.calendar_today_outlined,
-                          label: 'تاریخ عضویت',
-                          value: _formatDate(user.createdAt),
-                        ),
-                      ],
+                          _InfoTile(
+                            icon: Icons.calendar_today_outlined,
+                            label: 'تاریخ عضویت',
+                            value: _formatDate(user.createdAt),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
 
-                loading: () => [
-                  const SoundifySkeleton(height: 180),
-                  const SizedBox(height: SoundifySpacing.lg),
-                  const SoundifySkeleton(height: 144),
-                ],
-                error: (error, stackTrace) => [
-                  SoundifyErrorState(
-                    title: 'دریافت اطلاعات حساب انجام نشد',
-                    onRetry: _refresh,
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 24),
-
-              ProfileSettings(
-                busy: _loggingOut,
-                onSecurity: () => context.push('/security'),
-                onPreferences: () => showDialog<void>(
-                  context: context,
-                  builder: (context) => const ApplicationPreferencesDialog(),
+                  loading: () => [
+                    const SoundifySkeleton(height: 180),
+                    const SizedBox(height: SoundifySpacing.lg),
+                    const SoundifySkeleton(height: 144),
+                  ],
+                  error: (error, stackTrace) => [
+                    SoundifyErrorState(
+                      title: 'دریافت اطلاعات حساب انجام نشد',
+                      onRetry: _refresh,
+                    ),
+                  ],
                 ),
-                onAbout: () => showDialog<void>(
-                  context: context,
-                  builder: (context) => const SoundifyAboutDialog(),
-                ),
-                onLogout: _confirmLogout,
-              ),
 
-              const SizedBox(height: 16),
-            ],
-          ),
+                const SizedBox(height: 24),
+
+                ProfileSettings(
+                  busy: _loggingOut,
+                  onSecurity: () => context.push('/security'),
+                  onPreferences: () => showDialog<void>(
+                    context: context,
+                    builder: (context) => const ApplicationPreferencesDialog(),
+                  ),
+                  onAbout: () => showDialog<void>(
+                    context: context,
+                    builder: (context) => const SoundifyAboutDialog(),
+                  ),
+                  onLogout: _confirmLogout,
+                ),
+
+                const SizedBox(height: 16),
+              ],
+            ),
           ),
         ),
       ),

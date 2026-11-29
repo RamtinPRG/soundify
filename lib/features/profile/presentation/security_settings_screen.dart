@@ -8,6 +8,7 @@ import 'package:soundify/core/widgets/soundify_content_width.dart';
 import 'package:soundify/core/widgets/soundify_section_header.dart';
 import 'package:soundify/core/widgets/soundify_skeleton.dart';
 import 'package:soundify/core/widgets/soundify_state_view.dart';
+
 import 'widgets/security_status_tile.dart';
 
 import '../../../core/auth/session_controller.dart';
@@ -120,9 +121,13 @@ class _SecuritySettingsScreenState
                       SwitchListTile(
                         secondary: const Icon(Icons.fingerprint),
                         title: const Text('ورود بیومتریک'),
-                        subtitle: const Text('استفاده از اثر انگشت یا تشخیص چهره'),
+                        subtitle: const Text(
+                          'استفاده از اثر انگشت یا تشخیص چهره',
+                        ),
                         value: session.biometricsEnabled,
-                        onChanged: _busy || session.status != SessionStatus.authenticated
+                        onChanged:
+                            _busy ||
+                                session.status != SessionStatus.authenticated
                             ? null
                             : _toggleBiometrics,
                       ),
@@ -144,13 +149,17 @@ class _SecuritySettingsScreenState
                   child: Column(
                     children: [
                       ListTile(
-                        title: const Text('بررسی دسترسی روت و شبیه‌ساز اندروید'),
+                        title: const Text(
+                          'بررسی دسترسی روت و شبیه‌ساز اندروید',
+                        ),
                         trailing: IconButton(
                           tooltip: 'بررسی مجدد',
                           icon: const Icon(Icons.refresh),
                           onPressed: securityReport.isLoading
                               ? null
-                              : () => ref.invalidate(deviceSecurityReportProvider),
+                              : () => ref.invalidate(
+                                  deviceSecurityReportProvider,
+                                ),
                         ),
                       ),
                       const Divider(height: 1),

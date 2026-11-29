@@ -34,7 +34,13 @@ class SecurityStatusTile extends StatelessWidget {
             : SoundifyColors.success,
       ),
       title: Text(title),
-      subtitle: Text(status == null ? 'وضعیت نامشخص' : status ? detectedMessage : normalMessage),
+      subtitle: Text(
+        status == null
+            ? 'وضعیت نامشخص'
+            : status
+            ? detectedMessage
+            : normalMessage,
+      ),
     );
   }
 }

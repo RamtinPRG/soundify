@@ -18,30 +18,33 @@ class _MemoryStore implements ApplicationPreferenceStore {
 }
 
 void main() {
-  test('Storage initialization failures are recoverable and retryable', () async {
-    var attempts = 0;
-    final store = SharedApplicationPreferenceStore(
-      createPreferences: () {
-        attempts++;
-        throw StateError('Preferences platform unavailable');
-      },
-    );
-    final preferences = ApplicationPreferences(store);
-    addTearDown(preferences.dispose);
+  test(
+    'Storage initialization failures are recoverable and retryable',
+    () async {
+      var attempts = 0;
+      final store = SharedApplicationPreferenceStore(
+        createPreferences: () {
+          attempts++;
+          throw StateError('Preferences platform unavailable');
+        },
+      );
+      final preferences = ApplicationPreferences(store);
+      addTearDown(preferences.dispose);
 
-    expect(attempts, 0);
-    await preferences.restore();
-    expect(attempts, 1);
-    expect(preferences.failed, isTrue);
-    expect(preferences.ready, isFalse);
-    expect(preferences.busy, isFalse);
-    expect(preferences.reducedMotion, isFalse);
+      expect(attempts, 0);
+      await preferences.restore();
+      expect(attempts, 1);
+      expect(preferences.failed, isTrue);
+      expect(preferences.ready, isFalse);
+      expect(preferences.busy, isFalse);
+      expect(preferences.reducedMotion, isFalse);
 
-    await preferences.restore();
-    expect(attempts, 2);
-    expect(preferences.failed, isTrue);
-    expect(preferences.busy, isFalse);
-  });
+      await preferences.restore();
+      expect(attempts, 2);
+      expect(preferences.failed, isTrue);
+      expect(preferences.busy, isFalse);
+    },
+  );
 
   test('Preferences persist changes and retain state on failure', () async {
     final store = _MemoryStore();
@@ -62,21 +65,27 @@ void main() {
     expect(restored.busy, isFalse);
   });
 
-  testWidgets('App preference combines with system reduced motion', (tester) async {
+  testWidgets('App preference combines with system reduced motion', (
+    tester,
+  ) async {
     final preferences = ApplicationPreferences(_MemoryStore());
     addTearDown(preferences.dispose);
     await preferences.restore();
-    Future<void> render(bool system) => tester.pumpWidget(MaterialApp(
-      home: MediaQuery(
-        data: MediaQueryData(disableAnimations: system),
-        child: SoundifyPreferenceFrame(
-          preferences: preferences,
-          child: Builder(builder: (context) => Text(
-            MediaQuery.disableAnimationsOf(context) ? 'Reduced' : 'Normal',
-          )),
+    Future<void> render(bool system) => tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(disableAnimations: system),
+          child: SoundifyPreferenceFrame(
+            preferences: preferences,
+            child: Builder(
+              builder: (context) => Text(
+                MediaQuery.disableAnimationsOf(context) ? 'Reduced' : 'Normal',
+              ),
+            ),
+          ),
         ),
       ),
-    ));
+    );
     await render(false);
     expect(find.text('Normal'), findsOneWidget);
     await preferences.setReducedMotion(true);

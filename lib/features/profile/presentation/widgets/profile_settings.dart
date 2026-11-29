@@ -67,7 +67,10 @@ class ProfileSettings extends StatelessWidget {
             leading: busy
                 ? const Icon(Icons.hourglass_empty_rounded)
                 : Icon(Icons.logout_rounded, color: colors.error),
-            title: Text('خروج از حساب کاربری', style: TextStyle(color: colors.error)),
+            title: Text(
+              'خروج از حساب کاربری',
+              style: TextStyle(color: colors.error),
+            ),
             enabled: !busy,
             onTap: busy ? null : onLogout,
           ),

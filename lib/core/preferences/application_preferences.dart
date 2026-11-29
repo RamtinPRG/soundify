@@ -12,7 +12,8 @@ abstract interface class ApplicationPreferenceStore {
 class SharedApplicationPreferenceStore implements ApplicationPreferenceStore {
   SharedApplicationPreferenceStore({
     SharedPreferencesAsync Function()? createPreferences,
-  }) : _createPreferences = createPreferences ?? (() => SharedPreferencesAsync());
+  }) : _createPreferences =
+           createPreferences ?? (() => SharedPreferencesAsync());
 
   static const reducedMotionKey = 'soundify_reduce_motion';
   final SharedPreferencesAsync Function() _createPreferences;
@@ -20,8 +21,7 @@ class SharedApplicationPreferenceStore implements ApplicationPreferenceStore {
 
   // Initialize inside the asynchronous operations, not during provider build.
   // If initialization throws, keep the instance null so restore can retry.
-  SharedPreferencesAsync get _preferences =>
-      _instance ??= _createPreferences();
+  SharedPreferencesAsync get _preferences => _instance ??= _createPreferences();
 
   @override
   Future<bool> readReducedMotion() async =>
@@ -99,7 +99,9 @@ final applicationPreferenceStoreProvider = Provider<ApplicationPreferenceStore>(
 );
 
 final applicationPreferencesProvider = Provider<ApplicationPreferences>((ref) {
-  final preferences = ApplicationPreferences(ref.watch(applicationPreferenceStoreProvider));
+  final preferences = ApplicationPreferences(
+    ref.watch(applicationPreferenceStoreProvider),
+  );
   ref.onDispose(preferences.dispose);
   unawaited(preferences.restore());
   return preferences;

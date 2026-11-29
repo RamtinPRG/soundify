@@ -17,7 +17,11 @@ class ProfileHeader extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final avatar = user.avatarUri;
     final placeholder = Center(
-      child: Icon(Icons.person_rounded, size: 44, color: colors.onPrimaryContainer),
+      child: Icon(
+        Icons.person_rounded,
+        size: 44,
+        color: colors.onPrimaryContainer,
+      ),
     );
     final verification = user.isVerified;
     final verificationColor = verification == true
@@ -56,9 +60,13 @@ class ProfileHeader extends StatelessWidget {
                             height: 80,
                             fit: BoxFit.cover,
                             excludeFromSemantics: true,
-                            frameBuilder: (context, child, frame, synchronous) =>
-                                synchronous || frame != null ? child : placeholder,
-                            errorBuilder: (context, error, stackTrace) => placeholder,
+                            frameBuilder:
+                                (context, child, frame, synchronous) =>
+                                    synchronous || frame != null
+                                    ? child
+                                    : placeholder,
+                            errorBuilder: (context, error, stackTrace) =>
+                                placeholder,
                           ),
                         ),
                 ),
@@ -69,20 +77,26 @@ class ProfileHeader extends StatelessWidget {
               user.name,
               textAlign: TextAlign.center,
               maxLines: 2,
-              style: SoundifyTypography.pageTitle.copyWith(color: colors.onSurface),
+              style: SoundifyTypography.pageTitle.copyWith(
+                color: colors.onSurface,
+              ),
             ),
             const SizedBox(height: SoundifySpacing.xxs),
             SoundifyMetadataText(
               '@${user.username}',
               textDirection: TextDirection.ltr,
               textAlign: TextAlign.center,
-              style: SoundifyTypography.body.copyWith(color: colors.onSurfaceVariant),
+              style: SoundifyTypography.body.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: SoundifySpacing.sm),
             Center(
               child: Chip(
                 avatar: Icon(
-                  verification == true ? Icons.verified_rounded : Icons.info_outline,
+                  verification == true
+                      ? Icons.verified_rounded
+                      : Icons.info_outline,
                   color: verificationColor,
                   size: 18,
                 ),
