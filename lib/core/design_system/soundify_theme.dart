@@ -4,6 +4,7 @@ import 'colors.dart';
 import 'shapes.dart';
 import 'sizing.dart';
 import 'spacing.dart';
+import 'system_ui.dart';
 import 'typography.dart';
 
 abstract final class SoundifyTheme {
@@ -59,6 +60,7 @@ abstract final class SoundifyTheme {
     materialTapTargetSize: MaterialTapTargetSize.padded,
     extensions: const [SoundifySemanticColors()],
     appBarTheme: AppBarThemeData(
+      systemOverlayStyle: SoundifySystemUi.overlayStyle,
       backgroundColor: SoundifyColors.canvas,
       foregroundColor: SoundifyColors.textPrimary,
       surfaceTintColor: Colors.transparent,

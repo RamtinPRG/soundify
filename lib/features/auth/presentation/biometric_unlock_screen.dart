@@ -66,61 +66,65 @@ class _BiometricUnlockScreenState extends ConsumerState<BiometricUnlockScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 380),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Icon(Icons.fingerprint, size: 90),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 380),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Icon(Icons.fingerprint, size: 90),
 
-                const SizedBox(height: 24),
+                  const SizedBox(height: 24),
 
-                Text(
-                  'ورود امن به Soundify',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-
-                const SizedBox(height: 16),
-
-                const Text(
-                  'برای باز کردن برنامه از اثر انگشت '
-                  'یا تشخیص چهره استفاده کنید.',
-                  textAlign: TextAlign.center,
-                ),
-
-                if (_error != null) ...[
-                  const SizedBox(height: 16),
                   Text(
-                    _error!,
+                    'ورود امن به Soundify',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  const Text(
+                    'برای باز کردن برنامه از اثر انگشت '
+                    'یا تشخیص چهره استفاده کنید.',
+                    textAlign: TextAlign.center,
+                  ),
+
+                  if (_error != null) ...[
+                    const SizedBox(height: 16),
+                    Text(
+                      _error!,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ],
+
+                  const SizedBox(height: 32),
+
+                  FilledButton.icon(
+                    onPressed: _loading ? null : _unlock,
+                    icon: const Icon(Icons.lock_open),
+                    label: Text(
+                      _loading
+                          ? 'در حال تأیید...'
+                          : 'ورود با اثر انگشت یا چهره',
                     ),
                   ),
-                ],
 
-                const SizedBox(height: 32),
+                  const SizedBox(height: 16),
 
-                FilledButton.icon(
-                  onPressed: _loading ? null : _unlock,
-                  icon: const Icon(Icons.lock_open),
-                  label: Text(
-                    _loading ? 'در حال تأیید...' : 'ورود با اثر انگشت یا چهره',
+                  TextButton(
+                    onPressed: _loading ? null : _usePassword,
+                    child: const Text('ورود با ایمیل و رمز عبور'),
                   ),
-                ),
-
-                const SizedBox(height: 16),
-
-                TextButton(
-                  onPressed: _loading ? null : _usePassword,
-                  child: const Text('ورود با ایمیل و رمز عبور'),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

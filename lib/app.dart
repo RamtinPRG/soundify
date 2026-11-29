@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/auth/session_cleanup.dart';
 import 'core/design_system/soundify_theme.dart';
 import 'core/router/app_router.dart';
+import 'core/widgets/soundify_system_frame.dart';
 
 class SoundifyApp extends ConsumerWidget {
   const SoundifyApp({super.key});
@@ -21,6 +22,8 @@ class SoundifyApp extends ConsumerWidget {
       supportedLocales: const [Locale('fa')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: SoundifyTheme.dark,
+      builder: (context, child) =>
+          SoundifySystemFrame(child: child ?? const SizedBox.shrink()),
     );
   }
 }
