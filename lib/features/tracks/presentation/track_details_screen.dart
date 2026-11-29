@@ -6,6 +6,7 @@ import 'package:soundify/core/design_system/sizing.dart';
 import 'package:soundify/core/widgets/soundify_app_bar.dart';
 import 'package:soundify/core/widgets/soundify_busy_indicator.dart';
 import 'package:soundify/core/widgets/soundify_state_view.dart';
+import 'package:soundify/core/widgets/soundify_metadata_text.dart';
 
 import '../data/models/track.dart';
 import '../providers/tracks_providers.dart';
@@ -78,16 +79,20 @@ class _TrackDetailsContent extends StatelessWidget {
 
               const SizedBox(height: 32),
 
-              Text(
-                track.title ?? 'بدون عنوان',
+              SoundifyMetadataText(
+                _detailValue(track.title, 'بدون عنوان'),
+                maxLines: null,
+                overflow: TextOverflow.visible,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
 
               const SizedBox(height: 8),
 
-              Text(
-                track.artist ?? 'هنرمند نامشخص',
+              SoundifyMetadataText(
+                _detailValue(track.artist, 'هنرمند نامشخص'),
+                maxLines: null,
+                overflow: TextOverflow.visible,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
@@ -113,13 +118,14 @@ class _TrackDetailsContent extends StatelessWidget {
               _DetailRow(
                 icon: Icons.album_outlined,
                 label: 'آلبوم',
-                value: track.album ?? 'نامشخص',
+                value: _detailValue(track.album, 'نامشخص'),
               ),
 
               _DetailRow(
                 icon: Icons.timer_outlined,
                 label: 'مدت زمان',
                 value: formatTrackDuration(track.durationSeconds),
+                textDirection: TextDirection.ltr,
               ),
 
               const Divider(),
@@ -131,16 +137,23 @@ class _TrackDetailsContent extends StatelessWidget {
   }
 }
 
+String _detailValue(String? value, String fallback) {
+  final trimmed = value?.trim();
+  return trimmed == null || trimmed.isEmpty ? fallback : trimmed;
+}
+
 class _DetailRow extends StatelessWidget {
   const _DetailRow({
     required this.icon,
     required this.label,
     required this.value,
+    this.textDirection,
   });
 
   final IconData icon;
   final String label;
   final String value;
+  final TextDirection? textDirection;
 
   @override
   Widget build(BuildContext context) {
@@ -152,7 +165,15 @@ class _DetailRow extends StatelessWidget {
           const SizedBox(width: 12),
           Text(label),
           const SizedBox(width: 16),
-          Expanded(child: Text(value, textAlign: TextAlign.end)),
+          Expanded(
+            child: SoundifyMetadataText(
+              value,
+              maxLines: null,
+              overflow: TextOverflow.visible,
+              textAlign: TextAlign.end,
+              textDirection: textDirection,
+            ),
+          ),
         ],
       ),
     );

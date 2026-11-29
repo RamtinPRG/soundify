@@ -56,4 +56,26 @@ void main() {
     expect(find.text('Recovered track'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('Track details resolves mixed metadata and keeps durations LTR', (
+    tester,
+  ) async {
+    final playback = TestPlaybackController();
+    addTearDown(playback.dispose);
+    await tester.pumpWidget(host(playback, (id) async => Track(
+      id: id,
+      title: '  2026 — Blue  ',
+      artist: 'خواننده',
+      album: '  ',
+      durationSeconds: 90,
+    )));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(find.text('2026 — Blue')).textDirection,
+        TextDirection.ltr);
+    expect(tester.widget<Text>(find.text('خواننده')).textDirection,
+        TextDirection.rtl);
+    expect(find.text('نامشخص'), findsOneWidget);
+    expect(tester.widget<Text>(find.text('1:30')).textDirection,
+        TextDirection.ltr);
+    expect(tester.takeException(), isNull);
+  });
 }
