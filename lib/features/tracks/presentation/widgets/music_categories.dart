@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:soundify/core/widgets/soundify_forward_chevron.dart';
+
 import '../../data/models/music_category.dart';
 
 class MusicCategories extends StatelessWidget {
@@ -119,11 +121,7 @@ class _CategoryCard extends StatelessWidget {
                 children: [
                   Icon(_icon, color: Colors.white, size: 30),
 
-                  const Icon(
-                    Icons.chevron_left_rounded,
-                    color: Colors.white70,
-                    size: 20,
-                  ),
+                  const SoundifyForwardChevron(color: Colors.white70, size: 20),
                 ],
               ),
 

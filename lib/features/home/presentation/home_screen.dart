@@ -9,7 +9,7 @@ import '../../tracks/presentation/widgets/track_artwork.dart';
 import '../../tracks/providers/tracks_providers.dart';
 import '../../tracks/presentation/widgets/music_categories.dart';
 
-import 'package:soundify/core/auth/logout_action.dart';
+import 'package:soundify/core/widgets/soundify_app_bar.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -36,25 +36,17 @@ class HomeScreen extends ConsumerWidget {
     final latest = ref.watch(latestTracksProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Soundify'),
+      appBar: SoundifyAppBar(
+        context: context,
+        title: 'Soundify',
+        automaticallyImplyLeading: false,
         actions: [
           IconButton(
             tooltip: 'پروفایل کاربری',
-            icon: const Icon(Icons.account_circle_outlined, size: 28),
+            icon: const Icon(Icons.account_circle_outlined),
             onPressed: () {
               context.push('/profile');
             },
-          ),
-          IconButton(
-            tooltip: 'تنظیمات امنیتی',
-            icon: const Icon(Icons.security),
-            onPressed: () => context.push('/security'),
-          ),
-          IconButton(
-            tooltip: 'خروج از حساب',
-            icon: const Icon(Icons.logout),
-            onPressed: () => logoutCurrentUser(context, ref),
           ),
         ],
       ),

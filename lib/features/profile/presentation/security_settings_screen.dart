@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:soundify/core/widgets/soundify_app_bar.dart';
+
 import '../../../core/auth/session_controller.dart';
 import '../../../core/security/device_security_service.dart';
 import '../../player/presentation/widgets/mini_player.dart';
@@ -119,7 +121,7 @@ class _SecuritySettingsScreenState
     final securityReport = ref.watch(deviceSecurityReportProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('تنظیمات امنیتی')),
+      appBar: SoundifyAppBar(context: context, title: 'تنظیمات امنیتی'),
       bottomNavigationBar: const MiniPlayer(respectBottomInset: true),
       body: AnimatedBuilder(
         animation: session,

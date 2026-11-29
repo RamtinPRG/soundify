@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:soundify/core/auth/logout_action.dart';
+import 'package:soundify/core/widgets/soundify_app_bar.dart';
+import 'package:soundify/core/widgets/soundify_forward_chevron.dart';
 import 'package:soundify/features/player/presentation/widgets/mini_player.dart';
 
 import '../data/models/user_profile.dart';
@@ -76,8 +78,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final colors = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('پروفایل کاربری'),
+      appBar: SoundifyAppBar(
+        context: context,
+        title: 'پروفایل کاربری',
         actions: [
           IconButton(
             tooltip: 'به‌روزرسانی',
@@ -189,7 +192,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       subtitle: const Text(
                         'احراز هویت بیومتریک و امنیت دستگاه',
                       ),
-                      trailing: const Icon(Icons.chevron_left_rounded),
+                      trailing: const SoundifyForwardChevron(),
                       onTap: _loggingOut
                           ? null
                           : () {

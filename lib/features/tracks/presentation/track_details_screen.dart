@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:soundify/core/widgets/soundify_app_bar.dart';
+
 import '../data/models/track.dart';
 import '../providers/tracks_providers.dart';
 import '../../favorites/presentation/widgets/favorite_button.dart';
@@ -20,7 +22,7 @@ class TrackDetailsScreen extends ConsumerWidget {
     final details = ref.watch(trackDetailsProvider(id));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('جزئیات آهنگ')),
+      appBar: SoundifyAppBar(context: context, title: 'جزئیات آهنگ'),
       bottomNavigationBar: const MiniPlayer(respectBottomInset: true),
       body: details.when(
         loading: () => const Center(child: CircularProgressIndicator()),

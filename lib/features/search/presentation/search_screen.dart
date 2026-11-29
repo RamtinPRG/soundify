@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:soundify/core/widgets/soundify_app_bar.dart';
+
 import '../../tracks/data/models/paginated_tracks.dart';
 import '../../tracks/data/models/track.dart';
 import '../../tracks/data/repositories/tracks_repository.dart';
@@ -267,7 +269,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final results = ref.watch(searchTracksProvider(args));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('جستجوی موسیقی')),
+      appBar: SoundifyAppBar(
+        context: context,
+        title: 'جستجوی موسیقی',
+        automaticallyImplyLeading: false,
+      ),
       body: Column(
         children: [
           _buildSearchField(),

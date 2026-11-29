@@ -2,6 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:soundify/core/widgets/soundify_app_bar.dart';
+import 'package:soundify/core/widgets/soundify_forward_chevron.dart';
+
 import '../../favorites/providers/favorites_providers.dart';
 import '../../playlists/data/models/playlist.dart';
 import '../../playlists/providers/playlists_providers.dart';
@@ -89,8 +92,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('کتابخانه'),
+      appBar: SoundifyAppBar(
+        context: context,
+        title: 'کتابخانه',
+        automaticallyImplyLeading: false,
         actions: [
           IconButton(
             tooltip: 'ایجاد پلی‌لیست',
@@ -330,7 +335,7 @@ class _PlaylistTile extends StatelessWidget {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
-        trailing: const Icon(Icons.chevron_left),
+        trailing: const SoundifyForwardChevron(),
         onTap: () {
           context.push('/playlists/${playlist.id}');
         },

@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:soundify/core/widgets/soundify_app_bar.dart';
+
 import '../../player/presentation/widgets/mini_player.dart';
 
 import '../data/models/music_category.dart';
@@ -58,8 +60,9 @@ class _CategoryTracksScreenState extends ConsumerState<CategoryTracksScreen> {
     final result = ref.watch(categoryTracksProvider(_request));
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.category.title),
+      appBar: SoundifyAppBar(
+        context: context,
+        title: widget.category.title,
         actions: [
           IconButton(
             tooltip: 'به‌روزرسانی',

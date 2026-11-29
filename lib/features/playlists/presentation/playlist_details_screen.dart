@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:soundify/core/widgets/soundify_app_bar.dart';
+
 import '../providers/playlists_providers.dart';
 import '../../tracks/presentation/track_formatters.dart';
 import '../../tracks/presentation/widgets/track_artwork.dart';
@@ -20,7 +22,7 @@ class PlaylistDetailsScreen extends ConsumerWidget {
     final details = ref.watch(playlistDetailsProvider(playlistId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('جزئیات پلی‌لیست')),
+      appBar: SoundifyAppBar(context: context, title: 'جزئیات پلی‌لیست'),
       bottomNavigationBar: const MiniPlayer(respectBottomInset: true),
       body: details.when(
         loading: () => const Center(child: CircularProgressIndicator()),
