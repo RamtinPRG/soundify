@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../design_system/motion.dart';
 import '../design_system/shapes.dart';
 import '../design_system/spacing.dart';
 import '../design_system/sizing.dart';
 
-/// Static placeholder primitive. Animation is deliberately deferred to 9.2.
+/// A finite color reveal preserves geometry and avoids a permanent ticker.
 class SoundifySkeleton extends StatelessWidget {
   const SoundifySkeleton({
     super.key,
@@ -20,16 +21,38 @@ class SoundifySkeleton extends StatelessWidget {
   final double radius;
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: Container(
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final duration = SoundifyMotion.durationOf(
+      context,
+      SoundifyMotion.skeletonReveal,
+    );
+    Widget block(Color color) => Container(
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHigh,
+        color: color,
         borderRadius: BorderRadius.circular(radius),
       ),
-    ),
-  );
+    );
+    return ExcludeSemantics(
+      child: duration == Duration.zero || !TickerMode.valuesOf(context).enabled
+          ? block(colors.surfaceContainerHigh)
+          : TweenAnimationBuilder<Color?>(
+              tween: ColorTween(
+                begin: Color.lerp(
+                  colors.surfaceContainerHigh,
+                  colors.surface,
+                  0.45,
+                ),
+                end: colors.surfaceContainerHigh,
+              ),
+              duration: duration,
+              curve: SoundifyMotion.curve,
+              builder: (context, color, child) => block(color!),
+            ),
+    );
+  }
 }
 
 /// An accessible, finite list of track-row placeholders. Use within a
