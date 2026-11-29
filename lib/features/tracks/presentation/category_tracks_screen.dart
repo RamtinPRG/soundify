@@ -9,7 +9,7 @@ import '../../player/presentation/widgets/mini_player.dart';
 import '../data/models/music_category.dart';
 import '../data/models/track.dart';
 import '../providers/category_tracks_provider.dart';
-import 'widgets/track_artwork.dart';
+import 'widgets/soundify_track_tile.dart';
 
 class CategoryTracksScreen extends ConsumerStatefulWidget {
   const CategoryTracksScreen({super.key, required this.category});
@@ -186,51 +186,14 @@ class _CategoryTrackTile extends StatelessWidget {
 
   final Track track;
 
-  String get _duration {
-    final seconds = track.durationSeconds;
-
-    if (seconds == null || seconds < 0) {
-      return '--:--';
-    }
-
-    final minutes = seconds ~/ 60;
-
-    final remainder = (seconds % 60).toString().padLeft(2, '0');
-
-    return '$minutes:$remainder';
-  }
-
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    final metadata = [
-      track.artist ?? 'هنرمند نامشخص',
-
-      if (track.album != null && track.album!.trim().isNotEmpty) track.album!,
-    ].join(' • ');
-
-    return ListTile(
+    return SoundifyTrackTile(
       key: ValueKey('category-track-${track.id}'),
-
-      contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-
-      leading: TrackArtwork(track: track, size: 56),
-
-      title: Text(
-        track.title ?? 'بدون عنوان',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-
-      subtitle: Text(metadata, maxLines: 2, overflow: TextOverflow.ellipsis),
-
-      trailing: Text(
-        _duration,
-        textDirection: TextDirection.ltr,
-        style: theme.textTheme.bodySmall,
-      ),
-
+      track: track,
+      showAlbum: true,
+      subtitleMaxLines: 2,
+      horizontalPadding: 8,
       onTap: () {
         context.push('/tracks/${Uri.encodeComponent(track.id)}');
       },

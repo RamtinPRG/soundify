@@ -11,8 +11,7 @@ import 'package:soundify/core/widgets/soundify_skeleton.dart';
 
 import '../../../tracks/data/models/paginated_tracks.dart';
 import '../../../tracks/data/models/track.dart';
-import '../../../tracks/presentation/track_formatters.dart';
-import '../../../tracks/presentation/widgets/track_artwork.dart';
+import '../../../tracks/presentation/widgets/soundify_track_tile.dart';
 import '../../../tracks/presentation/widgets/track_music_card.dart';
 
 // Both the loaded carousel and its skeleton use the same geometry.
@@ -213,25 +212,7 @@ class HomeRecentTrackList extends StatelessWidget {
     return Column(
       children: [
         for (final track in page.results)
-          ListTile(
-            contentPadding: const EdgeInsets.symmetric(vertical: 4),
-            leading: TrackArtwork(track: track, size: 54),
-            title: Text(
-              track.title ?? 'بدون عنوان',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            subtitle: Text(
-              track.artist ?? 'هنرمند نامشخص',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            trailing: Directionality(
-              textDirection: TextDirection.ltr,
-              child: Text(formatTrackDuration(track.durationSeconds)),
-            ),
-            onTap: () => onTrackTap(track),
-          ),
+          SoundifyTrackTile(track: track, onTap: () => onTrackTap(track)),
 
         if (page.hasNextPage)
           Padding(

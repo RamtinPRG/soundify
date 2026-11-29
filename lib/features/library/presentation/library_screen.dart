@@ -9,8 +9,7 @@ import '../../favorites/providers/favorites_providers.dart';
 import '../../playlists/data/models/playlist.dart';
 import '../../playlists/providers/playlists_providers.dart';
 import '../../tracks/data/models/track.dart';
-import '../../tracks/presentation/track_formatters.dart';
-import '../../tracks/presentation/widgets/track_artwork.dart';
+import '../../tracks/presentation/widgets/soundify_track_tile.dart';
 import '../../playlists/data/repositories/playlists_repository.dart';
 import '../../playlists/presentation/widgets/playlist_form_dialog.dart';
 
@@ -214,23 +213,8 @@ class _FavoriteTrackTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(vertical: 4),
-      leading: TrackArtwork(track: track, size: 56),
-      title: Text(
-        track.title ?? 'بدون عنوان',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      subtitle: Text(
-        track.artist ?? 'هنرمند نامشخص',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      trailing: Directionality(
-        textDirection: TextDirection.ltr,
-        child: Text(formatTrackDuration(track.durationSeconds)),
-      ),
+    return SoundifyTrackTile(
+      track: track,
       onTap: () {
         context.push('/tracks/${Uri.encodeComponent(track.id)}');
       },

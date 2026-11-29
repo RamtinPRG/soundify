@@ -9,8 +9,7 @@ import 'package:soundify/core/widgets/soundify_app_bar.dart';
 import '../../tracks/data/models/paginated_tracks.dart';
 import '../../tracks/data/models/track.dart';
 import '../../tracks/data/repositories/tracks_repository.dart';
-import '../../tracks/presentation/track_formatters.dart';
-import '../../tracks/presentation/widgets/track_artwork.dart';
+import '../../tracks/presentation/widgets/soundify_track_tile.dart';
 import '../../tracks/providers/search_tracks_provider.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
@@ -150,25 +149,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   Widget _buildTrackTile(Track track) {
-    return ListTile(
-      leading: TrackArtwork(track: track, size: 56),
-      title: Text(
-        track.title ?? 'بدون عنوان',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      subtitle: Text(
-        [
-          track.artist ?? 'هنرمند نامشخص',
-          if (track.album != null && track.album!.isNotEmpty) track.album!,
-        ].join(' • '),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      trailing: Directionality(
-        textDirection: TextDirection.ltr,
-        child: Text(formatTrackDuration(track.durationSeconds)),
-      ),
+    return SoundifyTrackTile(
+      track: track,
+      showAlbum: true,
       onTap: () => _openTrack(track),
     );
   }

@@ -5,8 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:soundify/core/widgets/soundify_app_bar.dart';
 
 import '../providers/playlists_providers.dart';
-import '../../tracks/presentation/track_formatters.dart';
-import '../../tracks/presentation/widgets/track_artwork.dart';
+import '../../tracks/presentation/widgets/soundify_track_tile.dart';
 import 'widgets/playlist_management_actions.dart';
 import 'widgets/remove_from_playlist_button.dart';
 import '../../player/data/playback_controller.dart';
@@ -153,39 +152,12 @@ class PlaylistDetailsScreen extends ConsumerWidget {
                 ),
 
               for (final item in detail.tracks)
-                ListTile(
-                  contentPadding: const EdgeInsets.symmetric(vertical: 4),
-                  leading: TrackArtwork(track: item.track, size: 56),
-                  title: Text(
-                    item.track.title ?? 'بدون عنوان',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                SoundifyTrackTile(
+                  track: item.track,
+                  action: RemoveFromPlaylistButton(
+                    playlistId: playlistId,
+                    trackId: item.track.id,
                   ),
-                  subtitle: Text(
-                    item.track.artist ?? 'هنرمند نامشخص',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: Text(
-                          formatTrackDuration(item.track.durationSeconds),
-                        ),
-                      ),
-
-                      const SizedBox(width: 4),
-
-                      RemoveFromPlaylistButton(
-                        playlistId: playlistId,
-                        trackId: item.track.id,
-                      ),
-                    ],
-                  ),
-
                   onTap: () {
                     context.push(
                       '/tracks/${Uri.encodeComponent(item.track.id)}',

@@ -8,7 +8,7 @@ import '../../../core/design_system/sizing.dart';
 import '../../../core/widgets/soundify_content_width.dart';
 import '../../tracks/data/models/track.dart';
 import '../../tracks/presentation/widgets/track_artwork.dart';
-import '../../tracks/presentation/track_formatters.dart';
+import '../../tracks/presentation/widgets/soundify_track_tile.dart';
 import '../data/playback_controller.dart';
 import 'widgets/playback_controls.dart';
 import 'widgets/playback_equalizer.dart';
@@ -188,32 +188,12 @@ class _QueueTrackTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
+    return SoundifyTrackTile(
       key: ValueKey('queue-item-$index'),
+      track: track,
       selected: selected,
-      selectedTileColor: Theme.of(context).colorScheme.primaryContainer
-          .withValues(alpha: 0.25),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-      leading: TrackArtwork(track: track, size: 48),
-      title: Text(
-        track.title ?? 'بدون عنوان',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      subtitle: Text(
-        track.artist ?? 'هنرمند نامشخص',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      trailing: selected
-          ? Icon(
-              isPlaying ? Icons.equalizer : Icons.pause_circle_outline,
-              color: Theme.of(context).colorScheme.primary,
-            )
-          : Directionality(
-              textDirection: TextDirection.ltr,
-              child: Text(formatTrackDuration(track.durationSeconds)),
-            ),
+      isPlaying: isPlaying,
+      horizontalPadding: 20,
       onTap: onTap,
     );
   }
