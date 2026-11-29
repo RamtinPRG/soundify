@@ -21,27 +21,63 @@ class PlaylistHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Semantics(header: true, child: SoundifyMetadataText(playlist.name, maxLines: 3, style: SoundifyTypography.pageTitle)),
+        Semantics(
+          header: true,
+          child: SoundifyMetadataText(
+            playlist.name,
+            maxLines: 3,
+            style: SoundifyTypography.pageTitle,
+          ),
+        ),
         if (description != null && description.isNotEmpty) ...[
           const SizedBox(height: SoundifySpacing.xs),
-          SoundifyMetadataText(description, maxLines: null, style: SoundifyTypography.body),
+          SoundifyMetadataText(
+            description,
+            maxLines: null,
+            style: SoundifyTypography.body,
+          ),
         ],
         const SizedBox(height: SoundifySpacing.xs),
-        Text('${toPersianDigits((playlist.trackCount ?? detail.tracks.length).toString())} آهنگ', style: SoundifyTypography.bodySmall.copyWith(color: colors.onSurfaceVariant)),
+        Text(
+          '${toPersianDigits((playlist.trackCount ?? detail.tracks.length).toString())} آهنگ',
+          style: SoundifyTypography.bodySmall.copyWith(
+            color: colors.onSurfaceVariant,
+          ),
+        ),
         if (playlist.isPublic != null)
-          Text(playlist.isPublic! ? 'عمومی' : 'خصوصی', style: SoundifyTypography.caption.copyWith(color: colors.onSurfaceVariant)),
+          Text(
+            playlist.isPublic! ? 'عمومی' : 'خصوصی',
+            style: SoundifyTypography.caption.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
       ],
     );
-    return LayoutBuilder(builder: (context, constraints) {
-      final artwork = PlaylistArtwork(playlistId: playlist.id, size: constraints.maxWidth >= 480 ? 144 : 96);
-      if (constraints.maxWidth < 280 || MediaQuery.textScalerOf(context).scale(16) > 24) {
-        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Center(child: artwork),
-          const SizedBox(height: SoundifySpacing.md),
-          metadata,
-        ]);
-      }
-      return Row(children: [artwork, const SizedBox(width: SoundifySpacing.md), Expanded(child: metadata)]);
-    });
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final artwork = PlaylistArtwork(
+          playlistId: playlist.id,
+          size: constraints.maxWidth >= 480 ? 144 : 96,
+        );
+        if (constraints.maxWidth < 280 ||
+            MediaQuery.textScalerOf(context).scale(16) > 24) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(child: artwork),
+              const SizedBox(height: SoundifySpacing.md),
+              metadata,
+            ],
+          );
+        }
+        return Row(
+          children: [
+            artwork,
+            const SizedBox(width: SoundifySpacing.md),
+            Expanded(child: metadata),
+          ],
+        );
+      },
+    );
   }
 }

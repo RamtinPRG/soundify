@@ -90,12 +90,17 @@ class _PlaylistFormDialogState extends State<PlaylistFormDialog> {
             children: [
               Text(
                 'نام و توضیحات پلی‌لیست را وارد کنید.',
-                style: SoundifyTypography.bodySmall.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                style: SoundifyTypography.bodySmall.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: SoundifySpacing.md),
               TextFormField(
                 controller: _nameController,
-                textDirection: metadataDirection(_nameController.text, fallback: Directionality.of(context)),
+                textDirection: metadataDirection(
+                  _nameController.text,
+                  fallback: Directionality.of(context),
+                ),
                 autofocus: !_isEditing,
                 autovalidateMode: AutovalidateMode.onUserInteraction,
                 textInputAction: TextInputAction.next,
@@ -116,7 +121,10 @@ class _PlaylistFormDialogState extends State<PlaylistFormDialog> {
 
               TextFormField(
                 controller: _descriptionController,
-                textDirection: metadataDirection(_descriptionController.text, fallback: Directionality.of(context)),
+                textDirection: metadataDirection(
+                  _descriptionController.text,
+                  fallback: Directionality.of(context),
+                ),
                 minLines: 2,
                 maxLines: 3,
                 textInputAction: TextInputAction.newline,

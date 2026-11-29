@@ -32,9 +32,9 @@ class _PlaylistManagementActionsState
     setState(() => _busy = true);
     try {
       final form = await showDialog<PlaylistFormData>(
-      context: context,
-      builder: (context) => PlaylistFormDialog(playlist: widget.playlist),
-    );
+        context: context,
+        builder: (context) => PlaylistFormDialog(playlist: widget.playlist),
+      );
 
       if (!mounted || form == null) return;
       await ref
@@ -68,29 +68,29 @@ class _PlaylistManagementActionsState
     setState(() => _busy = true);
     try {
       final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('حذف پلی‌لیست'),
-        content: Text(
-          'آیا از حذف «${widget.playlist.name}» مطمئن هستید؟ '
-          'این عملیات قابل بازگشت نیست.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('انصراف'),
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('حذف پلی‌لیست'),
+          content: Text(
+            'آیا از حذف «${widget.playlist.name}» مطمئن هستید؟ '
+            'این عملیات قابل بازگشت نیست.',
           ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(dialogContext).colorScheme.error,
-              foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('انصراف'),
             ),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('حذف'),
-          ),
-        ],
-      ),
-    );
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(dialogContext).colorScheme.error,
+                foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+              ),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('حذف'),
+            ),
+          ],
+        ),
+      );
 
       if (!mounted || confirmed != true) return;
       await ref
@@ -138,13 +138,23 @@ class _PlaylistManagementActionsState
         itemBuilder: (context) => [
           const PopupMenuItem(
             value: _PlaylistAction.edit,
-            child: ListTile(leading: Icon(Icons.edit_outlined), title: Text('ویرایش'), contentPadding: EdgeInsets.zero),
+            child: ListTile(
+              leading: Icon(Icons.edit_outlined),
+              title: Text('ویرایش'),
+              contentPadding: EdgeInsets.zero,
+            ),
           ),
           PopupMenuItem(
             value: _PlaylistAction.delete,
             child: ListTile(
-              leading: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
-              title: Text('حذف', style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              leading: Icon(
+                Icons.delete_outline,
+                color: Theme.of(context).colorScheme.error,
+              ),
+              title: Text(
+                'حذف',
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
               contentPadding: EdgeInsets.zero,
             ),
           ),

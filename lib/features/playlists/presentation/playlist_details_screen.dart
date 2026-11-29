@@ -23,14 +23,24 @@ class PlaylistDetailsScreen extends ConsumerWidget {
 
   final int playlistId;
 
-  Future<void> _playAll(BuildContext context, PlaybackController controller, PlaylistDetail detail) async {
+  Future<void> _playAll(
+    BuildContext context,
+    PlaybackController controller,
+    PlaylistDetail detail,
+  ) async {
     if (controller.isBusy || detail.tracks.isEmpty) return;
-    await controller.playQueue(detail.tracks.map((item) => item.track).toList(growable: false));
+    await controller.playQueue(
+      detail.tracks.map((item) => item.track).toList(growable: false),
+    );
     if (!context.mounted) return;
     if (!controller.canResume || controller.errorMessage != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(controller.errorMessage ?? 'آماده‌سازی صف پخش انجام نشد'),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            controller.errorMessage ?? 'آماده‌سازی صف پخش انجام نشد',
+          ),
+        ),
+      );
       return;
     }
     context.push('/now-playing');
@@ -51,12 +61,14 @@ class PlaylistDetailsScreen extends ConsumerWidget {
             padding: EdgeInsets.all(SoundifySpacing.md),
             child: SoundifyTrackListSkeleton(),
           ),
-          error: (error, stackTrace) => Center(child: SingleChildScrollView(
-            child: SoundifyErrorState(
-              title: 'دریافت پلی‌لیست با مشکل مواجه شد',
-              onRetry: () => ref.invalidate(provider),
+          error: (error, stackTrace) => Center(
+            child: SingleChildScrollView(
+              child: SoundifyErrorState(
+                title: 'دریافت پلی‌لیست با مشکل مواجه شد',
+                onRetry: () => ref.invalidate(provider),
+              ),
             ),
-          )),
+          ),
           data: (detail) => RefreshIndicator(
             onRefresh: () async {
               try {
@@ -72,36 +84,48 @@ class PlaylistDetailsScreen extends ConsumerWidget {
               slivers: [
                 SliverPadding(
                   padding: const EdgeInsets.all(SoundifySpacing.md),
-                  sliver: SliverToBoxAdapter(child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      PlaylistHeader(detail: detail),
-                      const SizedBox(height: SoundifySpacing.md),
-                      if (detail.tracks.isNotEmpty) ...[
-                        ListenableBuilder(
-                          listenable: playback,
-                          builder: (context, child) => FilledButton.icon(
-                            onPressed: playback.isBusy ? null : () => _playAll(context, playback, detail),
-                            icon: const Icon(Icons.play_arrow_rounded),
-                            label: const Text('پخش همه آهنگ‌ها'),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        PlaylistHeader(detail: detail),
+                        const SizedBox(height: SoundifySpacing.md),
+                        if (detail.tracks.isNotEmpty) ...[
+                          ListenableBuilder(
+                            listenable: playback,
+                            builder: (context, child) => FilledButton.icon(
+                              onPressed: playback.isBusy
+                                  ? null
+                                  : () => _playAll(context, playback, detail),
+                              icon: const Icon(Icons.play_arrow_rounded),
+                              label: const Text('پخش همه آهنگ‌ها'),
+                            ),
                           ),
-                        ),
+                          const SizedBox(height: SoundifySpacing.xs),
+                        ],
+                        PlaylistManagementActions(playlist: detail.playlist),
+                        const Divider(),
                         const SizedBox(height: SoundifySpacing.xs),
+                        const SoundifySectionHeader(title: 'آهنگ‌های پلی‌لیست'),
                       ],
-                      PlaylistManagementActions(playlist: detail.playlist),
-                      const Divider(),
-                      const SizedBox(height: SoundifySpacing.xs),
-                      const SoundifySectionHeader(title: 'آهنگ‌های پلی‌لیست'),
-                    ],
-                  )),
+                    ),
+                  ),
                 ),
                 if (detail.tracks.isEmpty)
-                  const SliverToBoxAdapter(child: SoundifyEmptyState(
-                    title: 'این پلی‌لیست هنوز آهنگی ندارد',
-                    description: 'از صفحه جزئیات آهنگ، آن را به پلی‌لیست اضافه کنید.',
-                  )),
+                  const SliverToBoxAdapter(
+                    child: SoundifyEmptyState(
+                      title: 'این پلی‌لیست هنوز آهنگی ندارد',
+                      description:
+                          'از صفحه جزئیات آهنگ، آن را به پلی‌لیست اضافه کنید.',
+                    ),
+                  ),
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(SoundifySpacing.md, 0, SoundifySpacing.md, SoundifySpacing.lg),
+                  padding: const EdgeInsets.fromLTRB(
+                    SoundifySpacing.md,
+                    0,
+                    SoundifySpacing.md,
+                    SoundifySpacing.lg,
+                  ),
                   sliver: SliverList.builder(
                     itemCount: detail.tracks.length,
                     itemBuilder: (context, index) {
@@ -109,8 +133,13 @@ class PlaylistDetailsScreen extends ConsumerWidget {
                       return SoundifyTrackTile(
                         key: ValueKey('playlist-track-${item.track.id}-$index'),
                         track: item.track,
-                        action: RemoveFromPlaylistButton(playlistId: playlistId, trackId: item.track.id),
-                        onTap: () => context.push('/tracks/${Uri.encodeComponent(item.track.id)}'),
+                        action: RemoveFromPlaylistButton(
+                          playlistId: playlistId,
+                          trackId: item.track.id,
+                        ),
+                        onTap: () => context.push(
+                          '/tracks/${Uri.encodeComponent(item.track.id)}',
+                        ),
                       );
                     },
                   ),

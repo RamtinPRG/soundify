@@ -52,9 +52,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     setState(() => _creating = true);
     try {
       final form = await showDialog<PlaylistFormData>(
-      context: context,
-      builder: (context) => const PlaylistFormDialog(),
-    );
+        context: context,
+        builder: (context) => const PlaylistFormDialog(),
+      );
 
       if (!mounted || form == null) return;
       await ref
@@ -125,21 +125,21 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
       body: SoundifyContentWidth(
         maxWidth: SoundifySizing.browsingContentMaxWidth,
         child: TabBarView(
-        controller: _tabController,
-        children: [
-          FavoritesTab(
-            page: _favoritesPage,
-            onPageChanged: (page) {
-              setState(() => _favoritesPage = page);
-            },
-          ),
-          _PlaylistsTab(
-            page: _playlistsPage,
-            onPageChanged: (page) {
-              setState(() => _playlistsPage = page);
-            },
-          ),
-        ],
+          controller: _tabController,
+          children: [
+            FavoritesTab(
+              page: _favoritesPage,
+              onPageChanged: (page) {
+                setState(() => _favoritesPage = page);
+              },
+            ),
+            _PlaylistsTab(
+              page: _playlistsPage,
+              onPageChanged: (page) {
+                setState(() => _playlistsPage = page);
+              },
+            ),
+          ],
         ),
       ),
     );

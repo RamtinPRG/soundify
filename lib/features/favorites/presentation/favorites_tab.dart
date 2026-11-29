@@ -13,7 +13,11 @@ import '../providers/favorites_providers.dart';
 import 'widgets/favorite_button.dart';
 
 class FavoritesTab extends ConsumerWidget {
-  const FavoritesTab({super.key, required this.page, required this.onPageChanged});
+  const FavoritesTab({
+    super.key,
+    required this.page,
+    required this.onPageChanged,
+  });
 
   final int page;
   final ValueChanged<int> onPageChanged;
@@ -36,7 +40,10 @@ class FavoritesTab extends ConsumerWidget {
               onRetry: () => ref.invalidate(provider),
             ),
             if (page > 1)
-              SoundifyPagination(page: page, onPrevious: () => onPageChanged(page - 1)),
+              SoundifyPagination(
+                page: page,
+                onPrevious: () => onPageChanged(page - 1),
+              ),
           ],
         ),
       ),
@@ -71,7 +78,9 @@ class FavoritesTab extends ConsumerWidget {
                 ),
               ),
             SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: SoundifySpacing.md),
+              padding: const EdgeInsets.symmetric(
+                horizontal: SoundifySpacing.md,
+              ),
               sliver: SliverList.builder(
                 itemCount: result.results.length,
                 itemBuilder: (context, index) {
@@ -86,7 +95,9 @@ class FavoritesTab extends ConsumerWidget {
                       knownFavorite: true,
                     ),
                     subtitleMaxLines: 2,
-                    onTap: () => context.push('/tracks/${Uri.encodeComponent(track.id)}'),
+                    onTap: () => context.push(
+                      '/tracks/${Uri.encodeComponent(track.id)}',
+                    ),
                   );
                 },
               ),
@@ -97,7 +108,9 @@ class FavoritesTab extends ConsumerWidget {
                 child: SoundifyPagination(
                   page: page,
                   onPrevious: page > 1 ? () => onPageChanged(page - 1) : null,
-                  onNext: result.hasNextPage ? () => onPageChanged(page + 1) : null,
+                  onNext: result.hasNextPage
+                      ? () => onPageChanged(page + 1)
+                      : null,
                 ),
               ),
             ),

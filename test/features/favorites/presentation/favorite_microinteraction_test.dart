@@ -22,33 +22,76 @@ class _FavoriteRepository implements FavoritesRepository {
 }
 
 void main() {
-  testWidgets('Known favorite remains actionable when API omits its flag', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: Scaffold(body: FavoriteButton(track: Track(id: 'one'), knownFavorite: true)))));
+  testWidgets('Known favorite remains actionable when API omits its flag', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(
+            body: FavoriteButton(track: Track(id: 'one'), knownFavorite: true),
+          ),
+        ),
+      ),
+    );
     expect(find.byIcon(Icons.favorite), findsOneWidget);
-    expect(tester.widget<IconButton>(find.byType(IconButton)).onPressed, isNotNull);
+    expect(
+      tester.widget<IconButton>(find.byType(IconButton)).onPressed,
+      isNotNull,
+    );
   });
-  testWidgets('Unknown status stays disabled and reduced motion is immediate', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: MediaQuery(
-      data: MediaQueryData(disableAnimations: true),
-      child: Scaffold(body: FavoriteButton(track: Track(id: 'one'))),
-    )))));
-    expect(tester.widget<IconButton>(find.byType(IconButton)).onPressed, isNull);
-    expect(tester.widget<AnimatedSwitcher>(find.byType(AnimatedSwitcher)).duration, Duration.zero);
+  testWidgets('Unknown status stays disabled and reduced motion is immediate', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(disableAnimations: true),
+            child: Scaffold(
+              body: FavoriteButton(track: Track(id: 'one')),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(
+      tester.widget<IconButton>(find.byType(IconButton)).onPressed,
+      isNull,
+    );
+    expect(
+      tester.widget<AnimatedSwitcher>(find.byType(AnimatedSwitcher)).duration,
+      Duration.zero,
+    );
   });
-  testWidgets('Favorite update waits for confirmation and prevents duplicate calls', (tester) async {
-    final repository = _FavoriteRepository();
-    await tester.pumpWidget(ProviderScope(
-      overrides: [favoritesRepositoryProvider.overrideWithValue(repository)],
-      child: const MaterialApp(home: Scaffold(body: FavoriteButton(track: Track(id: 'one', isFavorite: false)))),
-    ));
-    await tester.tap(find.byType(IconButton));
-    await tester.pump(const Duration(milliseconds: 250));
-    expect(repository.calls, 1);
-    expect(tester.widget<IconButton>(find.byType(IconButton)).onPressed, isNull);
-    repository.pending.complete();
-    await tester.pump();
-    await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.favorite), findsOneWidget);
-    expect(find.text('آهنگ به علاقه‌مندی‌ها اضافه شد'), findsOneWidget);
-  });
+  testWidgets(
+    'Favorite update waits for confirmation and prevents duplicate calls',
+    (tester) async {
+      final repository = _FavoriteRepository();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            favoritesRepositoryProvider.overrideWithValue(repository),
+          ],
+          child: const MaterialApp(
+            home: Scaffold(
+              body: FavoriteButton(track: Track(id: 'one', isFavorite: false)),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(IconButton));
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(repository.calls, 1);
+      expect(
+        tester.widget<IconButton>(find.byType(IconButton)).onPressed,
+        isNull,
+      );
+      repository.pending.complete();
+      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.favorite), findsOneWidget);
+      expect(find.text('آهنگ به علاقه‌مندی‌ها اضافه شد'), findsOneWidget);
+    },
+  );
 }

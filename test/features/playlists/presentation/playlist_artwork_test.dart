@@ -9,12 +9,20 @@ void main() {
     expect(PlaylistArtwork.paletteFor(7), PlaylistArtwork.paletteFor(7));
     expect(PlaylistArtwork.paletteFor(7), isNot(PlaylistArtwork.paletteFor(8)));
   });
-  testWidgets('Playlist tile presents unknown count and private visibility', (tester) async {
+  testWidgets('Playlist tile presents unknown count and private visibility', (
+    tester,
+  ) async {
     var opened = false;
-    await tester.pumpWidget(MaterialApp(home: Scaffold(body: PlaylistTile(
-      playlist: const Playlist(id: 1, name: 'Study', isPublic: false),
-      onTap: () => opened = true,
-    ))));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: PlaylistTile(
+            playlist: const Playlist(id: 1, name: 'Study', isPublic: false),
+            onTap: () => opened = true,
+          ),
+        ),
+      ),
+    );
     expect(tester.getSize(find.byType(PlaylistArtwork)), const Size.square(64));
     expect(find.text('تعداد آهنگ نامشخص'), findsOneWidget);
     expect(find.text('خصوصی'), findsOneWidget);

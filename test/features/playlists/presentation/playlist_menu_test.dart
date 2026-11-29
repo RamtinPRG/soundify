@@ -5,8 +5,20 @@ import 'package:soundify/features/playlists/data/models/playlist.dart';
 import 'package:soundify/features/playlists/presentation/widgets/playlist_management_actions.dart';
 
 void main() {
-  testWidgets('Playlist menu requires confirmation before deleting', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: Scaffold(body: PlaylistManagementActions(playlist: Playlist(id: 7, name: 'Study'))))));
+  testWidgets('Playlist menu requires confirmation before deleting', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(
+            body: PlaylistManagementActions(
+              playlist: Playlist(id: 7, name: 'Study'),
+            ),
+          ),
+        ),
+      ),
+    );
     await tester.tap(find.byTooltip('گزینه‌های پلی‌لیست'));
     await tester.pumpAndSettle();
     expect(find.text('ویرایش'), findsOneWidget);

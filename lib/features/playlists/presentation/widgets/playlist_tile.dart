@@ -35,20 +35,43 @@ class PlaylistTile extends StatelessWidget {
           padding: const EdgeInsets.all(SoundifySpacing.sm),
           child: Row(
             children: [
-              PlaylistArtwork(playlistId: playlist.id, size: SoundifySizing.playlistArtwork),
+              PlaylistArtwork(
+                playlistId: playlist.id,
+                size: SoundifySizing.playlistArtwork,
+              ),
               const SizedBox(width: SoundifySpacing.sm),
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SoundifyMetadataText(playlist.name, maxLines: 2, style: SoundifyTypography.title),
+                    SoundifyMetadataText(
+                      playlist.name,
+                      maxLines: 2,
+                      style: SoundifyTypography.title,
+                    ),
                     const SizedBox(height: SoundifySpacing.xxs),
-                    SoundifyMetadataText(countText, style: SoundifyTypography.bodySmall.copyWith(color: colors.onSurfaceVariant)),
+                    SoundifyMetadataText(
+                      countText,
+                      style: SoundifyTypography.bodySmall.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
                     if (description != null && description.isNotEmpty)
-                      SoundifyMetadataText(description, maxLines: 2, style: SoundifyTypography.bodySmall.copyWith(color: colors.onSurfaceVariant)),
+                      SoundifyMetadataText(
+                        description,
+                        maxLines: 2,
+                        style: SoundifyTypography.bodySmall.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
                     if (visibility != null)
-                      Text(visibility ? 'عمومی' : 'خصوصی', style: SoundifyTypography.caption.copyWith(color: colors.onSurfaceVariant)),
+                      Text(
+                        visibility ? 'عمومی' : 'خصوصی',
+                        style: SoundifyTypography.caption.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
                   ],
                 ),
               ),

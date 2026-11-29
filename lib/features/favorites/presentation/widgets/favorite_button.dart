@@ -118,7 +118,9 @@ class _FavoriteButtonState extends ConsumerState<FavoriteButton> {
             ? 'حذف از علاقه‌مندی‌ها'
             : 'افزودن به علاقه‌مندی‌ها',
         onPressed: _busy || isFavorite == null ? null : _toggleFavorite,
-        style: IconButton.styleFrom(minimumSize: const Size.square(SoundifySizing.touchTarget)),
+        style: IconButton.styleFrom(
+          minimumSize: const Size.square(SoundifySizing.touchTarget),
+        ),
         icon: AnimatedSwitcher(
           duration: SoundifyMotion.durationOf(context, SoundifyMotion.standard),
           transitionBuilder: (child, animation) => ScaleTransition(
@@ -127,8 +129,15 @@ class _FavoriteButtonState extends ConsumerState<FavoriteButton> {
           ),
           child: _busy
               ? reducedMotion
-                  ? const Icon(Icons.hourglass_empty_rounded, key: ValueKey('favorite-busy-static'))
-                  : const SizedBox.square(key: ValueKey('favorite-busy'), dimension: 24, child: CircularProgressIndicator(strokeWidth: 2))
+                    ? const Icon(
+                        Icons.hourglass_empty_rounded,
+                        key: ValueKey('favorite-busy-static'),
+                      )
+                    : const SizedBox.square(
+                        key: ValueKey('favorite-busy'),
+                        dimension: 24,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
               : Icon(
                   isFavorite == true ? Icons.favorite : Icons.favorite_border,
                   key: ValueKey(isFavorite),

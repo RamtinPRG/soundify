@@ -4,7 +4,11 @@ import 'package:soundify/core/design_system/shapes.dart';
 
 /// Stable local cover: list responses contain no cover URL or track previews.
 class PlaylistArtwork extends StatelessWidget {
-  const PlaylistArtwork({super.key, required this.playlistId, required this.size});
+  const PlaylistArtwork({
+    super.key,
+    required this.playlistId,
+    required this.size,
+  });
 
   final int playlistId;
   final double size;
@@ -34,7 +38,11 @@ class PlaylistArtwork extends StatelessWidget {
             border: Border.all(color: accent.withValues(alpha: 0.18)),
           ),
           child: Center(
-            child: Icon(Icons.library_music_rounded, color: accent, size: size * 0.48),
+            child: Icon(
+              Icons.library_music_rounded,
+              color: accent,
+              size: size * 0.48,
+            ),
           ),
         ),
       ),
