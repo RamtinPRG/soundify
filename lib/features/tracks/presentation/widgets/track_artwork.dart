@@ -10,8 +10,11 @@ import '../../data/models/track.dart';
 /// Bucket small artwork decode widths in physical pixels. A null hint leaves
 /// large artwork at original resolution, preserving the player/palette cache.
 int? artworkThumbnailCacheWidth(double size, double devicePixelRatio) {
-  if (!size.isFinite || !devicePixelRatio.isFinite ||
-      size <= 0 || size > 144 || devicePixelRatio <= 0) {
+  if (!size.isFinite ||
+      !devicePixelRatio.isFinite ||
+      size <= 0 ||
+      size > 144 ||
+      devicePixelRatio <= 0) {
     return null;
   }
   final pixels = size * devicePixelRatio;

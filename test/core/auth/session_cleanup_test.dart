@@ -95,7 +95,10 @@ void main() {
         (await container.read(favoritePage.future)).results.single.id,
         'a',
       );
-      expect((await container.read(artistResults.future)).results.single.id, 'a');
+      expect(
+        (await container.read(artistResults.future)).results.single.id,
+        'a',
+      );
       expect(playback.isPlaying, isTrue);
 
       if (automatic) {
@@ -132,7 +135,10 @@ void main() {
         (await container.read(favoritePage.future)).results.single.id,
         'b',
       );
-      expect((await container.read(artistResults.future)).results.single.id, 'b');
+      expect(
+        (await container.read(artistResults.future)).results.single.id,
+        'b',
+      );
       expect(artistFetches, greaterThanOrEqualTo(3));
       expect(featuredFetches, greaterThanOrEqualTo(3));
       expect(favoritesFetches, greaterThanOrEqualTo(3));

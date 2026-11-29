@@ -26,10 +26,9 @@ Widget host(
     supportedLocales: const [Locale('fa')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     builder: (context, child) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(
-        disableAnimations: true,
-        textScaler: TextScaler.linear(scale),
-      ),
+      data: MediaQuery.of(
+        context,
+      ).copyWith(disableAnimations: true, textScaler: TextScaler.linear(scale)),
       child: child!,
     ),
     home: const TrackDetailsScreen(id: 'one'),
@@ -43,10 +42,12 @@ void main() {
     final playback = TestPlaybackController();
     addTearDown(playback.dispose);
     var calls = 0;
-    await tester.pumpWidget(host(playback, (id) async {
-      if (++calls == 1) throw StateError('offline');
-      return Track(id: id, title: 'Recovered track');
-    }));
+    await tester.pumpWidget(
+      host(playback, (id) async {
+        if (++calls == 1) throw StateError('offline');
+        return Track(id: id, title: 'Recovered track');
+      }),
+    );
     await tester.pumpAndSettle();
     expect(find.byType(SoundifyErrorState), findsOneWidget);
     await tester.tap(find.text('تلاش مجدد'));
@@ -61,21 +62,32 @@ void main() {
   ) async {
     final playback = TestPlaybackController();
     addTearDown(playback.dispose);
-    await tester.pumpWidget(host(playback, (id) async => Track(
-      id: id,
-      title: '  2026 — Blue  ',
-      artist: 'خواننده',
-      album: '  ',
-      durationSeconds: 90,
-    )));
+    await tester.pumpWidget(
+      host(
+        playback,
+        (id) async => Track(
+          id: id,
+          title: '  2026 — Blue  ',
+          artist: 'خواننده',
+          album: '  ',
+          durationSeconds: 90,
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
-    expect(tester.widget<Text>(find.text('2026 — Blue')).textDirection,
-        TextDirection.ltr);
-    expect(tester.widget<Text>(find.text('خواننده')).textDirection,
-        TextDirection.rtl);
+    expect(
+      tester.widget<Text>(find.text('2026 — Blue')).textDirection,
+      TextDirection.ltr,
+    );
+    expect(
+      tester.widget<Text>(find.text('خواننده')).textDirection,
+      TextDirection.rtl,
+    );
     expect(find.text('نامشخص'), findsOneWidget);
-    expect(tester.widget<Text>(find.text('1:30')).textDirection,
-        TextDirection.ltr);
+    expect(
+      tester.widget<Text>(find.text('1:30')).textDirection,
+      TextDirection.ltr,
+    );
     expect(tester.takeException(), isNull);
   });
   testWidgets('Narrow enlarged-text details stack metadata without overflow', (
@@ -86,17 +98,21 @@ void main() {
     final playback = TestPlaybackController();
     addTearDown(playback.dispose);
     const album = 'A long album title with several words';
-    await tester.pumpWidget(host(playback, (id) async => Track(
-      id: id,
-      title: 'A song',
-      album: album,
-      durationSeconds: 90,
-    ), scale: 2));
+    await tester.pumpWidget(
+      host(
+        playback,
+        (id) async =>
+            Track(id: id, title: 'A song', album: album, durationSeconds: 90),
+        scale: 2,
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text(album));
     await tester.pumpAndSettle();
-    expect(tester.getTopLeft(find.text(album)).dy,
-        greaterThan(tester.getTopLeft(find.text('آلبوم')).dy));
+    expect(
+      tester.getTopLeft(find.text(album)).dy,
+      greaterThan(tester.getTopLeft(find.text('آلبوم')).dy),
+    );
     expect(find.text(album).hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
