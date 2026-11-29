@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:soundify/core/design_system/spacing.dart';
+import 'package:soundify/core/widgets/soundify_auth_header.dart';
 
 import '../../../core/auth/session_controller.dart';
 
@@ -13,6 +15,7 @@ class BiometricUnlockScreen extends ConsumerStatefulWidget {
 
 class _BiometricUnlockScreenState extends ConsumerState<BiometricUnlockScreen> {
   bool _loading = false;
+  bool _usingPassword = false;
   String? _error;
 
   Future<void> _unlock() async {
@@ -49,7 +52,11 @@ class _BiometricUnlockScreenState extends ConsumerState<BiometricUnlockScreen> {
   Future<void> _usePassword() async {
     if (_loading) return;
 
-    setState(() => _loading = true);
+    setState(() {
+      _loading = true;
+      _usingPassword = true;
+      _error = null;
+    });
 
     try {
       await ref.read(sessionControllerProvider).usePasswordInstead();
@@ -57,7 +64,13 @@ class _BiometricUnlockScreenState extends ConsumerState<BiometricUnlockScreen> {
       if (mounted) {
         setState(() {
           _error = 'امکان خروج از نشست وجود ندارد.';
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
           _loading = false;
+          _usingPassword = false;
         });
       }
     }
@@ -76,22 +89,11 @@ class _BiometricUnlockScreenState extends ConsumerState<BiometricUnlockScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Icon(Icons.fingerprint, size: 90),
-
-                  const SizedBox(height: 24),
-
-                  Text(
-                    'ورود امن به Soundify',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  const Text(
-                    'برای باز کردن برنامه از اثر انگشت '
-                    'یا تشخیص چهره استفاده کنید.',
-                    textAlign: TextAlign.center,
+                  const SoundifyAuthHeader(
+                    title: 'ورود امن به Soundify',
+                    icon: Icons.fingerprint_rounded,
+                    description: 'برای باز کردن برنامه از اثر انگشت '
+                        'یا تشخیص چهره استفاده کنید.',
                   ),
 
                   if (_error != null) ...[
@@ -105,13 +107,13 @@ class _BiometricUnlockScreenState extends ConsumerState<BiometricUnlockScreen> {
                     ),
                   ],
 
-                  const SizedBox(height: 32),
+                  const SizedBox(height: SoundifySpacing.xl),
 
                   FilledButton.icon(
                     onPressed: _loading ? null : _unlock,
                     icon: const Icon(Icons.lock_open),
                     label: Text(
-                      _loading
+                      _loading && !_usingPassword
                           ? 'در حال تأیید...'
                           : 'ورود با اثر انگشت یا چهره',
                     ),
@@ -121,7 +123,7 @@ class _BiometricUnlockScreenState extends ConsumerState<BiometricUnlockScreen> {
 
                   TextButton(
                     onPressed: _loading ? null : _usePassword,
-                    child: const Text('ورود با ایمیل و رمز عبور'),
+                    child: Text(_usingPassword ? 'در حال آماده‌سازی ورود…' : 'ورود با ایمیل و رمز عبور'),
                   ),
                 ],
               ),
