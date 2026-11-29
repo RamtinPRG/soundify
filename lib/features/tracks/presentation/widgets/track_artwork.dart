@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:soundify/core/design_system/colors.dart';
 import 'package:soundify/core/design_system/shapes.dart';
+import 'package:soundify/core/widgets/soundify_artwork_reveal.dart';
 
 import '../../data/models/track.dart';
 
@@ -42,8 +43,12 @@ class TrackArtwork extends StatelessWidget {
                   fit: BoxFit.cover,
                   excludeFromSemantics: true,
                   frameBuilder: (context, child, frame, synchronouslyLoaded) {
-                    if (synchronouslyLoaded || frame != null) return child;
-                    return placeholder();
+                    return SoundifyArtworkReveal(
+                      ready: synchronouslyLoaded || frame != null,
+                      synchronouslyLoaded: synchronouslyLoaded,
+                      image: child,
+                      placeholder: placeholder(),
+                    );
                   },
                   errorBuilder: (context, error, stackTrace) => placeholder(),
                 )
