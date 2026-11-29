@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,26 +10,12 @@ import 'package:soundify/core/widgets/soundify_metadata_text.dart';
 import '../../../tracks/data/models/track.dart';
 import '../../../tracks/presentation/widgets/track_artwork.dart';
 import '../../data/playback_controller.dart';
+import 'playback_transport.dart';
 
 class MiniPlayer extends ConsumerWidget {
   const MiniPlayer({super.key, this.respectBottomInset = false});
 
   final bool respectBottomInset;
-
-  Future<void> _togglePlayback(PlaybackController controller) async {
-    if (controller.isBusy) return;
-
-    if (controller.isPlaying) {
-      await controller.pause();
-    } else if (controller.canResume) {
-      await controller.resume();
-    } else if (controller.queue.isNotEmpty) {
-      await controller.playQueue(
-        controller.queue,
-        initialIndex: controller.currentIndex ?? 0,
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -47,8 +31,6 @@ class MiniPlayer extends ConsumerWidget {
           track: track,
           controller: controller,
           onOpen: () => context.push('/now-playing'),
-          onToggle: () => unawaited(_togglePlayback(controller)),
-          onNext: () => unawaited(controller.next()),
         );
         return respectBottomInset
             ? SafeArea(top: false, child: content)
@@ -64,15 +46,11 @@ class _MiniPlayerBar extends StatelessWidget {
     required this.track,
     required this.controller,
     required this.onOpen,
-    required this.onToggle,
-    required this.onNext,
   });
 
   final Track track;
   final PlaybackController controller;
   final VoidCallback onOpen;
-  final VoidCallback onToggle;
-  final VoidCallback onNext;
 
   @override
   Widget build(BuildContext context) {
@@ -87,13 +65,7 @@ class _MiniPlayerBar extends StatelessWidget {
               .toDouble()
         : 0.0;
     final error = controller.errorMessage;
-    final status =
-        error ??
-        (busy
-            ? 'در حال آماده‌سازی موسیقی'
-            : controller.isBuffering
-            ? 'در حال بارگذاری موسیقی'
-            : null);
+    final status = playbackStatusMessage(controller);
 
     final metadata = _MiniPlayerMetadata(
       track: track,
@@ -101,51 +73,7 @@ class _MiniPlayerBar extends StatelessWidget {
       hasError: error != null,
       onOpen: onOpen,
     );
-    final controls = Directionality(
-      textDirection: TextDirection.ltr,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton.filled(
-            tooltip: busy
-                ? 'در حال آماده‌سازی موسیقی'
-                : controller.isPlaying
-                ? 'توقف موقت'
-                : 'پخش',
-            onPressed: busy ? null : onToggle,
-            style: IconButton.styleFrom(
-              minimumSize: const Size.square(SoundifySizing.touchTarget),
-              padding: EdgeInsets.zero,
-            ),
-            icon: busy
-                ? reducedMotion
-                      ? const Icon(Icons.hourglass_empty_rounded)
-                      : SizedBox.square(
-                          dimension: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: colors.onSurfaceVariant,
-                          ),
-                        )
-                : Icon(
-                    controller.isPlaying
-                        ? Icons.pause_rounded
-                        : Icons.play_arrow_rounded,
-                    size: 28,
-                  ),
-          ),
-          IconButton(
-            tooltip: 'آهنگ بعدی',
-            onPressed: !busy && controller.hasNext ? onNext : null,
-            style: IconButton.styleFrom(
-              minimumSize: const Size.square(SoundifySizing.touchTarget),
-              padding: EdgeInsets.zero,
-            ),
-            icon: const Icon(Icons.skip_next_rounded, size: 28),
-          ),
-        ],
-      ),
-    );
+    final controls = PlaybackTransport(controller: controller, compact: true);
 
     return Padding(
       padding: const EdgeInsets.symmetric(
