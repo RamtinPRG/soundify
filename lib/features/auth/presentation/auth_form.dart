@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:soundify/core/design_system/spacing.dart';
+import 'package:soundify/core/widgets/soundify_app_bar.dart';
+import 'package:soundify/core/widgets/soundify_auth_header.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../data/auth_repository.dart';
@@ -59,10 +62,12 @@ class _AuthFormState extends ConsumerState<AuthForm> {
   }
 
   Future<void> _submit() async {
+    if (_loading) return;
     if (!(_formKey.currentState?.validate() ?? false)) {
       return;
     }
 
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       _loading = true;
       _error = null;
@@ -150,8 +155,9 @@ class _AuthFormState extends ConsumerState<AuthForm> {
     final isRegister = widget.isRegister;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(isRegister ? 'ثبت‌نام در Soundify' : 'ورود به Soundify'),
+      appBar: SoundifyAppBar(
+        context: context,
+        title: isRegister ? 'ثبت‌نام در Soundify' : 'ورود به Soundify',
       ),
       body: Center(
         child: SingleChildScrollView(
@@ -164,25 +170,22 @@ class _AuthFormState extends ConsumerState<AuthForm> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // App icon
-                  const Icon(Icons.music_note, size: 64),
-
-                  const SizedBox(height: 24),
-
-                  // Title
-                  Text(
-                    isRegister ? 'ساخت حساب کاربری' : 'خوش آمدید!',
-                    style: Theme.of(context).textTheme.headlineMedium,
-                    textAlign: TextAlign.center,
+                  SoundifyAuthHeader(
+                    title: isRegister ? 'ساخت حساب کاربری' : 'خوش آمدید!',
+                    description: isRegister
+                        ? 'کتابخانه موسیقی خودت را بساز.'
+                        : 'به کتابخانه و موسیقی‌های موردعلاقه‌ات برگرد.',
                   ),
-
-                  const SizedBox(height: 32),
+                  const SizedBox(height: SoundifySpacing.lg),
 
                   // Registration-only fields
                   if (isRegister) ...[
                     TextFormField(
                       controller: _usernameController,
                       enabled: !_loading,
+                      textDirection: TextDirection.ltr,
+                      autofillHints: const [AutofillHints.username],
+                      autocorrect: false,
                       textInputAction: TextInputAction.next,
                       decoration: const InputDecoration(
                         labelText: 'نام کاربری',
@@ -202,6 +205,7 @@ class _AuthFormState extends ConsumerState<AuthForm> {
                     TextFormField(
                       controller: _displayNameController,
                       enabled: !_loading,
+                      autofillHints: const [AutofillHints.name],
                       textInputAction: TextInputAction.next,
                       decoration: const InputDecoration(
                         labelText: 'نام نمایشی (اختیاری)',
@@ -218,6 +222,9 @@ class _AuthFormState extends ConsumerState<AuthForm> {
                     controller: _emailController,
                     enabled: !_loading,
                     keyboardType: TextInputType.emailAddress,
+                    textDirection: TextDirection.ltr,
+                    autocorrect: false,
+                    enableSuggestions: false,
                     textInputAction: TextInputAction.next,
                     autofillHints: const [AutofillHints.email],
                     decoration: const InputDecoration(
@@ -247,6 +254,9 @@ class _AuthFormState extends ConsumerState<AuthForm> {
                     controller: _passwordController,
                     enabled: !_loading,
                     obscureText: !_showPassword,
+                    textDirection: TextDirection.ltr,
+                    autocorrect: false,
+                    enableSuggestions: false,
                     textInputAction: TextInputAction.done,
                     autofillHints: [
                       isRegister
@@ -263,12 +273,13 @@ class _AuthFormState extends ConsumerState<AuthForm> {
                       prefixIcon: const Icon(Icons.lock),
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
+                        tooltip: _showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور',
                         icon: Icon(
                           _showPassword
                               ? Icons.visibility_off
                               : Icons.visibility,
                         ),
-                        onPressed: () {
+                        onPressed: _loading ? null : () {
                           setState(() {
                             _showPassword = !_showPassword;
                           });
