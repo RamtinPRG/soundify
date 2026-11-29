@@ -23,9 +23,18 @@ grep -Fxq 'version: 2.0.0+2' pubspec.yaml
 certificates() {
     # Capture signer fingerprints only; never read the keystore or its password.
     local output fingerprints
-    output=$(apksigner verify --print-certs "$1") || return 1
-    fingerprints=$(printf '%s\n' "$output" | sed -n 's/^Signer #[0-9][0-9]* certificate SHA-256 digest: //p' | sort)
-    [[ -n "$fingerprints" ]] || return 1
+    if ! output=$(apksigner verify --print-certs "$1"); then
+        echo "APK signature verification failed: $1" >&2
+        return 1
+    fi
+    # Build Tools versions differ in signer labels. Do not include source
+    # stamp certificates or public-key digests in the signer comparison.
+    fingerprints=$(printf '%s\n' "$output" | sed -nE 's/^[[:space:]]*(Signer #[0-9]+|Signer \([^)]*\)|V[0-9]+(\.[0-9]+)? Signer( #[0-9]+)?[:]?) certificate SHA-256 digest:[[:space:]]*([[:xdigit:]]{64})[[:space:]]*$/\4/p' | tr '[:upper:]' '[:lower:]' | sort -u)
+    if [[ -z "$fingerprints" ]]; then
+        echo "No recognized signer certificate SHA-256 digest: $1" >&2
+        printf '%s\n' "$output" >&2
+        return 1
+    fi
     printf '%s\n' "$fingerprints"
 }
 
@@ -36,7 +45,9 @@ old_code=$(printf '%s\n' "$old_badging" | sed -n "s/^package: .*versionCode='\([
     echo 'Reference APK has an unexpected package or version code. Inspect it before proceeding.' >&2
     exit 1
 }
+echo 'Verifying reference APK signing certificate...'
 old_cert=$(certificates "$previous_apk")
+echo 'Reference APK signature verified. Running release checks...'
 
 flutter pub get
 bash scripts/check-ui-v2.sh
@@ -47,8 +58,8 @@ apk=build/app/outputs/flutter-apk/app-release.apk
 [[ -s "$apk" ]]
 new_badging=$(aapt dump badging "$apk")
 printf '%s\n' "$new_badging" | grep -E '^package: |^native-code: '
-printf '%s\n' "$new_badging" | grep -Eq "^package: name='com\.example\.soundify' versionCode='2' versionName='2\.0\.0'([[:space:]]|$)"
-printf '%s\n' "$new_badging" | grep -Eq "^native-code:[[:space:]]+'arm64-v8a'[[:space:]]*$"
+grep -Eq "^package: name='com\.example\.soundify' versionCode='2' versionName='2\.0\.0'([[:space:]]|$)" <<< "$new_badging"
+grep -Eq "^native-code:[[:space:]]+'arm64-v8a'[[:space:]]*$" <<< "$new_badging"
 new_cert=$(certificates "$apk")
 [[ "$old_cert" == "$new_cert" ]] || { echo 'Release signer differs from v1; do not distribute.' >&2; exit 1; }
 [[ -z $(git status --porcelain) ]] || { echo 'Build changed tracked files or created untracked files; inspect before releasing.' >&2; exit 1; }
