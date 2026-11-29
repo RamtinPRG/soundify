@@ -7,6 +7,7 @@ import 'package:soundify/core/design_system/typography.dart';
 import 'package:soundify/core/widgets/soundify_forward_chevron.dart';
 
 import '../../data/models/music_category.dart';
+import 'music_category_appearance.dart';
 
 /// A presentation-only entry into a catalog collection.
 /// Navigation stays with the caller, and labels can wrap at any text scale.
@@ -22,38 +23,9 @@ class MusicCategoryCard extends StatelessWidget {
   final VoidCallback onTap;
   final bool horizontal;
 
-  ({Color background, Color accent, IconData icon}) get _appearance =>
-      switch (category) {
-        MusicCategory.featured => (
-          background: SoundifyColors.featured,
-          accent: SoundifyColors.onFeatured,
-          icon: Icons.star_rounded,
-        ),
-        MusicCategory.latest => (
-          background: SoundifyColors.latest,
-          accent: SoundifyColors.onLatest,
-          icon: Icons.auto_awesome_rounded,
-        ),
-        MusicCategory.shortest => (
-          background: SoundifyColors.shortest,
-          accent: SoundifyColors.onShortest,
-          icon: Icons.timer_outlined,
-        ),
-        MusicCategory.longest => (
-          background: SoundifyColors.longest,
-          accent: SoundifyColors.onLongest,
-          icon: Icons.schedule_rounded,
-        ),
-        MusicCategory.all => (
-          background: SoundifyColors.allTracks,
-          accent: SoundifyColors.onAllTracks,
-          icon: Icons.library_music_rounded,
-        ),
-      };
-
   @override
   Widget build(BuildContext context) {
-    final appearance = _appearance;
+    final appearance = musicCategoryAppearance(category);
     final icon = ExcludeSemantics(
       child: Container(
         width: SoundifySizing.touchTarget,

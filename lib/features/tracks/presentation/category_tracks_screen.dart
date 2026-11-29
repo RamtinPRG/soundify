@@ -1,14 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-
+import 'package:soundify/core/design_system/sizing.dart';
+import 'package:soundify/core/design_system/spacing.dart';
 import 'package:soundify/core/widgets/soundify_app_bar.dart';
+import 'package:soundify/core/widgets/soundify_content_width.dart';
+import 'package:soundify/core/widgets/soundify_pagination.dart';
+import 'package:soundify/core/widgets/soundify_skeleton.dart';
+import 'package:soundify/core/widgets/soundify_state_view.dart';
 
 import '../../player/presentation/widgets/mini_player.dart';
-
 import '../data/models/music_category.dart';
-import '../data/models/track.dart';
 import '../providers/category_tracks_provider.dart';
+import 'widgets/music_category_header.dart';
 import 'widgets/soundify_track_tile.dart';
 
 class CategoryTracksScreen extends ConsumerStatefulWidget {
@@ -23,7 +27,6 @@ class CategoryTracksScreen extends ConsumerStatefulWidget {
 
 class _CategoryTracksScreenState extends ConsumerState<CategoryTracksScreen> {
   int _page = 1;
-
   final _scrollController = ScrollController();
 
   CategoryRequest get _request => (category: widget.category, page: _page);
@@ -36,29 +39,80 @@ class _CategoryTracksScreenState extends ConsumerState<CategoryTracksScreen> {
 
   void _changePage(int page) {
     if (page < 1 || page == _page) return;
-
     if (_scrollController.hasClients) {
       _scrollController.jumpTo(0);
     }
-
-    setState(() {
-      _page = page;
-    });
+    setState(() => _page = page);
   }
 
   Future<void> _refresh() async {
     try {
-      final future = ref.refresh(categoryTracksProvider(_request).future);
-      await future;
+      await ref.refresh(categoryTracksProvider(_request).future);
     } catch (_) {
       // Errors are displayed by AsyncValue.when.
     }
   }
 
+  Widget _pagination({required bool hasNext}) {
+    if (_page == 1 && !hasNext) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: SoundifySpacing.lg),
+      child: SoundifyPagination(
+        page: _page,
+        onPrevious: _page > 1 ? () => _changePage(_page - 1) : null,
+        onNext: hasNext ? () => _changePage(_page + 1) : null,
+      ),
+    );
+  }
+
+  // Keep the same scroll view and collection header for every provider state.
+  // The body items are built lazily, even when the catalog grows.
+  Widget _collection({
+    int? count,
+    required int itemCount,
+    required IndexedWidgetBuilder itemBuilder,
+  }) => SoundifyContentWidth(
+    maxWidth: SoundifySizing.browsingContentMaxWidth,
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final inset =
+            constraints.maxWidth >= SoundifySizing.wideLayoutBreakpoint
+            ? SoundifySpacing.lg
+            : SoundifySpacing.md;
+        return RefreshIndicator(
+          onRefresh: _refresh,
+          child: ListView.builder(
+            controller: _scrollController,
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.fromLTRB(
+              inset,
+              SoundifySpacing.md,
+              inset,
+              SoundifySpacing.lg,
+            ),
+            itemCount: itemCount + 1,
+            itemBuilder: (context, index) {
+              if (index == 0) {
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: SoundifySpacing.md),
+                  child: MusicCategoryHeader(
+                    category: widget.category,
+                    page: _page,
+                    totalCount: count,
+                  ),
+                );
+              }
+              return itemBuilder(context, index - 1);
+            },
+          ),
+        );
+      },
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final result = ref.watch(categoryTracksProvider(_request));
-
     return Scaffold(
       appBar: SoundifyAppBar(
         context: context,
@@ -71,178 +125,47 @@ class _CategoryTracksScreenState extends ConsumerState<CategoryTracksScreen> {
           ),
         ],
       ),
-
       bottomNavigationBar: const MiniPlayer(respectBottomInset: true),
-
       body: result.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-
-        error: (error, stackTrace) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.cloud_off_rounded, size: 56),
-
-                const SizedBox(height: 16),
-
-                const Text(
-                  'دریافت آهنگ‌ها انجام نشد',
-                  textAlign: TextAlign.center,
-                ),
-
-                const SizedBox(height: 12),
-
-                FilledButton.icon(
-                  onPressed: _refresh,
-                  icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('تلاش مجدد'),
-                ),
-
-                if (_page > 1)
-                  TextButton(
-                    onPressed: () {
-                      _changePage(_page - 1);
-                    },
-                    child: const Text('صفحه قبل'),
-                  ),
-              ],
-            ),
-          ),
+        loading: () => _collection(
+          itemCount: 1,
+          itemBuilder: (context, index) => const SoundifyTrackListSkeleton(),
         ),
-
+        error: (error, stackTrace) => _collection(
+          itemCount: 2,
+          itemBuilder: (context, index) => index == 0
+              ? SoundifyErrorState(
+                  title: 'دریافت آهنگ‌ها انجام نشد',
+                  onRetry: _refresh,
+                )
+              : _pagination(hasNext: false),
+        ),
         data: (data) {
           final tracks = data.results;
-
-          return RefreshIndicator(
-            onRefresh: _refresh,
-
-            child: ListView.builder(
-              controller: _scrollController,
-
-              physics: const AlwaysScrollableScrollPhysics(),
-
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
-
-              itemCount: tracks.length + 2,
-
-              itemBuilder: (context, index) {
-                if (index == 0) {
-                  return Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Text(
-                      data.count == null ? 'صفحه $_page' : '${data.count} آهنگ',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  );
-                }
-
-                if (index == tracks.length + 1) {
-                  return Column(
-                    children: [
-                      if (tracks.isEmpty)
-                        const Padding(
-                          padding: EdgeInsets.all(32),
-                          child: Column(
-                            children: [
-                              Icon(Icons.music_off_rounded, size: 48),
-
-                              SizedBox(height: 12),
-
-                              Text('آهنگی یافت نشد'),
-                            ],
-                          ),
-                        ),
-
-                      _PaginationControls(
-                        page: _page,
-                        hasNext: data.next != null,
-                        onPrevious: _page > 1
-                            ? () => _changePage(_page - 1)
-                            : null,
-                        onNext: data.next != null
-                            ? () => _changePage(_page + 1)
-                            : null,
-                      ),
-                    ],
-                  );
-                }
-
-                final track = tracks[index - 1];
-
-                return _CategoryTrackTile(track: track);
-              },
-            ),
+          final rowCount = tracks.isEmpty ? 1 : tracks.length;
+          return _collection(
+            count: data.count,
+            itemCount: rowCount + 1,
+            itemBuilder: (context, index) {
+              if (index == rowCount) {
+                return _pagination(hasNext: data.hasNextPage);
+              }
+              if (tracks.isEmpty) {
+                return const SoundifyEmptyState(title: 'آهنگی یافت نشد');
+              }
+              final track = tracks[index];
+              return SoundifyTrackTile(
+                key: ValueKey('category-track-${track.id}'),
+                track: track,
+                showAlbum: true,
+                subtitleMaxLines: 2,
+                horizontalPadding: SoundifySpacing.xs,
+                onTap: () =>
+                    context.push('/tracks/${Uri.encodeComponent(track.id)}'),
+              );
+            },
           );
         },
-      ),
-    );
-  }
-}
-
-class _CategoryTrackTile extends StatelessWidget {
-  const _CategoryTrackTile({required this.track});
-
-  final Track track;
-
-  @override
-  Widget build(BuildContext context) {
-    return SoundifyTrackTile(
-      key: ValueKey('category-track-${track.id}'),
-      track: track,
-      showAlbum: true,
-      subtitleMaxLines: 2,
-      horizontalPadding: 8,
-      onTap: () {
-        context.push('/tracks/${Uri.encodeComponent(track.id)}');
-      },
-    );
-  }
-}
-
-class _PaginationControls extends StatelessWidget {
-  const _PaginationControls({
-    required this.page,
-    required this.hasNext,
-    required this.onPrevious,
-    required this.onNext,
-  });
-
-  final int page;
-  final bool hasNext;
-  final VoidCallback? onPrevious;
-  final VoidCallback? onNext;
-
-  @override
-  Widget build(BuildContext context) {
-    if (page == 1 && !hasNext) {
-      return const SizedBox.shrink();
-    }
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 20),
-      child: Row(
-        children: [
-          Expanded(
-            child: OutlinedButton(
-              onPressed: onPrevious,
-              child: const Text('صفحه قبل'),
-            ),
-          ),
-
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Text('$page'),
-          ),
-
-          Expanded(
-            child: FilledButton(
-              onPressed: onNext,
-              child: const Text('صفحه بعد'),
-            ),
-          ),
-        ],
       ),
     );
   }
