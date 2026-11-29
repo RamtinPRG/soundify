@@ -2,6 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:soundify/core/widgets/soundify_app_bar.dart';
+import 'package:soundify/core/design_system/sizing.dart';
+import 'package:soundify/core/design_system/spacing.dart';
+import 'package:soundify/core/widgets/soundify_content_width.dart';
+import 'package:soundify/core/widgets/soundify_section_header.dart';
+import 'package:soundify/core/widgets/soundify_skeleton.dart';
+import 'package:soundify/core/widgets/soundify_state_view.dart';
+import 'widgets/security_status_tile.dart';
 
 import '../../../core/auth/session_controller.dart';
 import '../../../core/security/device_security_service.dart';
@@ -51,60 +58,33 @@ class _SecuritySettingsScreenState
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Widget _buildStatusTile({
-    required String title,
-    required bool? detected,
-    required String detectedMessage,
-    required String normalMessage,
-  }) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    final IconData icon;
-    final String message;
-    final Color color;
-
-    if (detected == null) {
-      icon = Icons.help_outline;
-      message = 'وضعیت نامشخص';
-      color = colorScheme.onSurfaceVariant;
-    } else if (detected) {
-      icon = Icons.warning_amber_rounded;
-      message = detectedMessage;
-      color = colorScheme.error;
-    } else {
-      icon = Icons.check_circle_outline;
-      message = normalMessage;
-      color = colorScheme.primary;
-    }
-
-    return ListTile(
-      leading: Icon(icon, color: color),
-      title: Text(title),
-      subtitle: Text(message),
-    );
-  }
-
   Widget _buildSecurityReport(AsyncValue<DeviceSecurityReport> report) {
     return report.when(
+      skipLoadingOnRefresh: false,
       loading: () => const Padding(
-        padding: EdgeInsets.all(24),
-        child: Center(child: CircularProgressIndicator()),
+        padding: EdgeInsets.all(SoundifySpacing.md),
+        child: Column(
+          children: [
+            SoundifySkeleton(height: 56),
+            SizedBox(height: SoundifySpacing.sm),
+            SoundifySkeleton(height: 56),
+          ],
+        ),
       ),
-      error: (error, stackTrace) => const ListTile(
-        leading: Icon(Icons.error_outline),
-        title: Text('خطا در بررسی امنیت دستگاه'),
-        subtitle: Text('لطفاً دوباره تلاش کنید.'),
+      error: (error, stackTrace) => SoundifyErrorState(
+        title: 'خطا در بررسی امنیت دستگاه',
+        onRetry: () => ref.invalidate(deviceSecurityReportProvider),
       ),
       data: (result) => Column(
         children: [
-          _buildStatusTile(
+          SecurityStatusTile(
             title: 'دسترسی روت',
             detected: result.rootDetected,
             detectedMessage: 'نشانه‌هایی از دسترسی روت شناسایی شد',
             normalMessage: 'نشانه‌ای از دسترسی روت شناسایی نشد',
           ),
 
-          _buildStatusTile(
+          SecurityStatusTile(
             title: 'اجرای برنامه در شبیه‌ساز',
             detected: result.emulatorDetected,
             detectedMessage: 'احتمالاً برنامه در شبیه‌ساز اجرا می‌شود',
@@ -123,56 +103,78 @@ class _SecuritySettingsScreenState
     return Scaffold(
       appBar: SoundifyAppBar(context: context, title: 'تنظیمات امنیتی'),
       bottomNavigationBar: const MiniPlayer(respectBottomInset: true),
-      body: AnimatedBuilder(
-        animation: session,
-        builder: (context, child) {
-          return ListView(
-            children: [
-              // Biometric authentication
-              SwitchListTile(
-                secondary: const Icon(Icons.fingerprint),
-                title: const Text('ورود بیومتریک'),
-                subtitle: const Text('استفاده از اثر انگشت یا تشخیص چهره'),
-                value: session.biometricsEnabled,
-                onChanged: _busy ? null : _toggleBiometrics,
-              ),
-
-              const Divider(),
-
-              // Device security heading
-              ListTile(
-                title: const Text(
-                  'وضعیت امنیت دستگاه',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+      body: SafeArea(
+        bottom: false,
+        child: SoundifyContentWidth(
+          maxWidth: SoundifySizing.detailContentMaxWidth,
+          child: AnimatedBuilder(
+            animation: session,
+            builder: (context, child) => ListView(
+              padding: const EdgeInsets.all(SoundifySpacing.md),
+              children: [
+                const SoundifySectionHeader(title: 'ورود و احراز هویت'),
+                const SizedBox(height: SoundifySpacing.sm),
+                Card(
+                  child: Column(
+                    children: [
+                      SwitchListTile(
+                        secondary: const Icon(Icons.fingerprint),
+                        title: const Text('ورود بیومتریک'),
+                        subtitle: const Text('استفاده از اثر انگشت یا تشخیص چهره'),
+                        value: session.biometricsEnabled,
+                        onChanged: _busy || session.status != SessionStatus.authenticated
+                            ? null
+                            : _toggleBiometrics,
+                      ),
+                      if (_busy)
+                        Semantics(
+                          liveRegion: true,
+                          child: const Padding(
+                            padding: EdgeInsets.all(SoundifySpacing.sm),
+                            child: Text('در حال تغییر تنظیمات بیومتریک'),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-                subtitle: const Text('بررسی دسترسی روت و شبیه‌ساز اندروید'),
-                trailing: IconButton(
-                  tooltip: 'بررسی مجدد',
-                  icon: const Icon(Icons.refresh),
-                  onPressed: () {
-                    ref.invalidate(deviceSecurityReportProvider);
-                  },
+                const SizedBox(height: SoundifySpacing.lg),
+                const SoundifySectionHeader(title: 'وضعیت امنیت دستگاه'),
+                const SizedBox(height: SoundifySpacing.sm),
+                Card(
+                  child: Column(
+                    children: [
+                      ListTile(
+                        title: const Text('بررسی دسترسی روت و شبیه‌ساز اندروید'),
+                        trailing: IconButton(
+                          tooltip: 'بررسی مجدد',
+                          icon: const Icon(Icons.refresh),
+                          onPressed: securityReport.isLoading
+                              ? null
+                              : () => ref.invalidate(deviceSecurityReportProvider),
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      _buildSecurityReport(securityReport),
+                    ],
+                  ),
                 ),
-              ),
-
-              // Security results
-              _buildSecurityReport(securityReport),
-
-              const Divider(),
-
-              // Informational note
-              const Padding(
-                padding: EdgeInsets.all(16),
-                child: Text(
-                  'نتایج این بررسی قطعی نیستند و صرفاً '
-                  'برای آگاهی از وضعیت دستگاه نمایش '
-                  'داده می‌شوند. شناسایی نشدن روت به '
-                  'معنای تضمین امنیت کامل دستگاه نیست.',
+                const SizedBox(height: SoundifySpacing.md),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(SoundifySpacing.md),
+                    child: Text(
+                      'نتایج این بررسی قطعی نیستند و صرفاً '
+                      'برای آگاهی از وضعیت دستگاه نمایش '
+                      'داده می‌شوند. شناسایی نشدن روت به '
+                      'معنای تضمین امنیت کامل دستگاه نیست.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
                 ),
-              ),
-            ],
-          );
-        },
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
