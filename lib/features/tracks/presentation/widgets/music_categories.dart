@@ -1,52 +1,43 @@
+import 'dart:math' as math;
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'package:soundify/core/widgets/soundify_forward_chevron.dart';
+import 'package:soundify/core/design_system/sizing.dart';
+import 'package:soundify/core/design_system/spacing.dart';
+import 'package:soundify/core/design_system/typography.dart';
+import 'package:soundify/core/widgets/soundify_section_header.dart';
 
 import '../../data/models/music_category.dart';
+import 'music_category_card.dart';
 
 class MusicCategories extends StatelessWidget {
   const MusicCategories({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'کشف موسیقی',
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+        const SoundifySectionHeader(
+          title: 'کشف موسیقی',
+          subtitle: 'آهنگ‌ها را به روش دلخواهت پیدا کن',
         ),
-
-        const SizedBox(height: 6),
-
-        Text(
-          'آهنگ‌ها را به روش دلخواهت پیدا کن',
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-
-        const SizedBox(height: 16),
-
+        const SizedBox(height: SoundifySpacing.sm),
         LayoutBuilder(
           builder: (context, constraints) {
-            const gap = 12.0;
-
-            // Leave enough room for labels when system text size increases.
-            final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
-            final minCardWidth = 134.0 * textScale.clamp(1.0, 2.0);
-            final columns = constraints.maxWidth < 2 * minCardWidth + gap
-                ? 1
-                : 2;
-
-            final itemWidth = columns == 1
-                ? constraints.maxWidth
-                : (constraints.maxWidth - gap) / 2;
+            const gap = SoundifySpacing.sm;
+            final width = constraints.maxWidth;
+            final fontSize = SoundifyTypography.title.fontSize!;
+            final scale = math.max(
+              1.0,
+              MediaQuery.textScalerOf(context).scale(fontSize) / fontSize,
+            );
+            final minimum = SoundifySizing.categoryCardMinWidth * scale;
+            final columns = ((width + gap) / (minimum + gap))
+                .floor()
+                .clamp(1, 4)
+                .toInt();
+            final itemWidth = (width - (columns - 1) * gap) / columns;
 
             return Wrap(
               spacing: gap,
@@ -54,90 +45,18 @@ class MusicCategories extends StatelessWidget {
               children: [
                 for (final category in MusicCategory.values)
                   SizedBox(
-                    width: category == MusicCategory.all
-                        ? constraints.maxWidth
-                        : itemWidth,
-                    child: _CategoryCard(category: category),
+                    width: category == MusicCategory.all ? width : itemWidth,
+                    child: MusicCategoryCard(
+                      category: category,
+                      horizontal: category == MusicCategory.all && width >= 240,
+                      onTap: () => context.push('/catalog/${category.name}'),
+                    ),
                   ),
               ],
             );
           },
         ),
       ],
-    );
-  }
-}
-
-class _CategoryCard extends StatelessWidget {
-  const _CategoryCard({required this.category});
-
-  final MusicCategory category;
-
-  IconData get _icon => switch (category) {
-    MusicCategory.featured => Icons.star_rounded,
-
-    MusicCategory.latest => Icons.auto_awesome_rounded,
-
-    MusicCategory.shortest => Icons.timer_outlined,
-
-    MusicCategory.longest => Icons.schedule_rounded,
-
-    MusicCategory.all => Icons.library_music_rounded,
-  };
-
-  Color get _background => switch (category) {
-    MusicCategory.featured => const Color(0xFF503C7C),
-
-    MusicCategory.latest => const Color(0xFF245F58),
-
-    MusicCategory.shortest => const Color(0xFF795035),
-
-    MusicCategory.longest => const Color(0xFF344F76),
-
-    MusicCategory.all => const Color(0xFF59415D),
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: _background,
-      borderRadius: BorderRadius.circular(16),
-      clipBehavior: Clip.antiAlias,
-
-      child: InkWell(
-        key: ValueKey('category-${category.name}'),
-
-        onTap: () {
-          context.push('/catalog/${category.name}');
-        },
-
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Icon(_icon, color: Colors.white, size: 30),
-
-                  const SoundifyForwardChevron(color: Colors.white70, size: 20),
-                ],
-              ),
-
-              const SizedBox(height: 16),
-
-              Text(
-                category.shortTitle,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
