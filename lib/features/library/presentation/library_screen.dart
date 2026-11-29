@@ -13,12 +13,10 @@ import 'package:soundify/core/widgets/soundify_skeleton.dart';
 import 'package:soundify/core/widgets/soundify_state_view.dart';
 import 'package:soundify/core/widgets/soundify_forward_chevron.dart';
 
-import '../../favorites/providers/favorites_providers.dart';
+import '../../favorites/presentation/favorites_tab.dart';
 import 'widgets/library_count.dart';
 import '../../playlists/data/models/playlist.dart';
 import '../../playlists/providers/playlists_providers.dart';
-import '../../tracks/data/models/track.dart';
-import '../../tracks/presentation/widgets/soundify_track_tile.dart';
 import '../../playlists/data/repositories/playlists_repository.dart';
 import '../../playlists/presentation/widgets/playlist_form_dialog.dart';
 
@@ -135,7 +133,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
         child: TabBarView(
         controller: _tabController,
         children: [
-          _FavoritesTab(
+          FavoritesTab(
             page: _favoritesPage,
             onPageChanged: (page) {
               setState(() => _favoritesPage = page);
@@ -150,89 +148,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
         ],
         ),
       ),
-    );
-  }
-}
-
-// ---------------------------------------------
-// Favorites
-// ---------------------------------------------
-
-class _FavoritesTab extends ConsumerWidget {
-  const _FavoritesTab({required this.page, required this.onPageChanged});
-
-  final int page;
-  final ValueChanged<int> onPageChanged;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final favorites = ref.watch(favoriteTracksProvider(page));
-
-    return favorites.when(
-      loading: () => const _LibraryLoading(),
-      error: (error, stackTrace) => _LoadError(
-        message: 'دریافت علاقه‌مندی‌ها با مشکل مواجه شد',
-        onRetry: () {
-          ref.invalidate(favoriteTracksProvider(page));
-        },
-      ),
-      data: (result) => RefreshIndicator(
-        onRefresh: () async {
-          try {
-            final refreshFuture = ref.refresh(
-              favoriteTracksProvider(page).future,
-            );
-            await refreshFuture;
-          } catch (_) {
-            // The provider displays the error state.
-          }
-        },
-        child: ListView(
-          key: PageStorageKey('favorites-page-$page'),
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(SoundifySpacing.md),
-          children: [
-            SoundifySectionHeader(
-              title: 'آهنگ‌های موردعلاقه',
-              subtitle: libraryCount(result.count, result.results.length),
-            ),
-            const SizedBox(height: 16),
-
-            if (result.results.isEmpty)
-              const SoundifyEmptyState(
-                icon: Icons.favorite_border,
-                title: 'هنوز آهنگی را به علاقه‌مندی‌ها اضافه نکرده‌اید',
-              ),
-
-            for (final track in result.results)
-              _FavoriteTrackTile(track: track),
-
-            const SizedBox(height: 16),
-
-            _PaginationBar(
-              page: page,
-              hasNextPage: result.hasNextPage,
-              onPageChanged: onPageChanged,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _FavoriteTrackTile extends StatelessWidget {
-  const _FavoriteTrackTile({required this.track});
-
-  final Track track;
-
-  @override
-  Widget build(BuildContext context) {
-    return SoundifyTrackTile(
-      track: track,
-      onTap: () {
-        context.push('/tracks/${Uri.encodeComponent(track.id)}');
-      },
     );
   }
 }
