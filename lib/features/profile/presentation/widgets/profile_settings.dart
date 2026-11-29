@@ -11,12 +11,14 @@ class ProfileSettings extends StatelessWidget {
     required this.onSecurity,
     required this.onLogout,
     this.onPreferences,
+    this.onAbout,
   });
 
   final bool busy;
   final VoidCallback onSecurity;
   final VoidCallback onLogout;
   final VoidCallback? onPreferences;
+  final VoidCallback? onAbout;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +46,16 @@ class ProfileSettings extends StatelessWidget {
                   subtitle: const Text('نمایش و دسترس‌پذیری'),
                   trailing: const SoundifyForwardChevron(),
                   onTap: busy ? null : onPreferences,
+                ),
+              ],
+              if (onAbout != null) ...[
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.info_outline),
+                  title: const Text('درباره برنامه'),
+                  subtitle: const Text('اطلاعات نسخه برنامه'),
+                  trailing: const SoundifyForwardChevron(),
+                  onTap: busy ? null : onAbout,
                 ),
               ],
             ],
