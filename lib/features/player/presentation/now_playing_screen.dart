@@ -3,13 +3,17 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/design_system/responsive_layout.dart';
 import '../../../core/design_system/sizing.dart';
+import '../../../core/design_system/spacing.dart';
+import '../../../core/design_system/text_formatters.dart';
+import '../../../core/widgets/soundify_app_bar.dart';
 import '../../../core/widgets/soundify_content_width.dart';
+import '../../../core/widgets/soundify_section_header.dart';
+import '../../../core/widgets/soundify_state_view.dart';
 import '../../tracks/data/models/track.dart';
-import '../../tracks/presentation/widgets/track_artwork.dart';
 import '../../tracks/presentation/widgets/soundify_track_tile.dart';
 import '../data/playback_controller.dart';
+import 'widgets/now_playing_header.dart';
 import 'widgets/playback_controls.dart';
 import 'widgets/playback_equalizer.dart';
 
@@ -19,91 +23,96 @@ class NowPlayingScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.watch(playbackControllerProvider);
+    final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('در حال پخش'), centerTitle: true),
+      appBar: SoundifyAppBar(context: context, title: 'در حال پخش'),
       body: SafeArea(
-        child: SoundifyContentWidth(
-          maxWidth: SoundifySizing.playerContentMaxWidth,
-          child: ListenableBuilder(
-            listenable: controller,
-            builder: (context, child) {
-              final track = controller.currentTrack;
-
-              if (track == null) {
-                return const _EmptyPlayer();
-              }
-
-              return CustomScrollView(
-                slivers: [
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        children: [
-                          _TrackHeader(track: track),
-
-                          const SizedBox(height: 24),
-
-                          PlaybackEqualizer(
-                            key: ValueKey(controller.currentTrackId),
-                            active:
-                                controller.isPlaying &&
-                                !controller.isBusy &&
-                                !controller.isBuffering &&
-                                !controller.isCompleted,
-                          ),
-
-                          const SizedBox(height: 16),
-
-                          PlaybackControls(controller: controller, large: true),
-                        ],
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [colors.surfaceContainerHigh, colors.surface],
+            ),
+          ),
+          child: SoundifyContentWidth(
+            maxWidth: SoundifySizing.playerContentMaxWidth,
+            child: ListenableBuilder(
+              listenable: controller,
+              builder: (context, child) {
+                final track = controller.currentTrack;
+                if (track == null) {
+                  return const Center(
+                    child: SingleChildScrollView(
+                      child: SoundifyEmptyState(
+                        title: 'هیچ آهنگی در حال پخش نیست',
+                        description:
+                            'برای شروع، یک آهنگ یا پلی‌لیست انتخاب کنید.',
                       ),
                     ),
-                  ),
-
-                  const SliverToBoxAdapter(child: Divider()),
-
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'صف پخش',
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-                          Text(
-                            '${(controller.currentIndex ?? 0) + 1}'
-                            ' از ${controller.queue.length}',
-                          ),
-                        ],
+                  );
+                }
+                final current = toPersianDigits(
+                  ((controller.currentIndex ?? 0) + 1).toString(),
+                );
+                final total = toPersianDigits(
+                  controller.queue.length.toString(),
+                );
+                return CustomScrollView(
+                  key: const PageStorageKey('now-playing-scroll'),
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: _PlayerComposition(
+                        track: track,
+                        controller: controller,
                       ),
                     ),
-                  ),
-
-                  SliverList.builder(
-                    itemCount: controller.queue.length,
-                    itemBuilder: (context, index) {
-                      final item = controller.queue[index];
-
-                      return _QueueTrackTile(
-                        track: item,
-                        index: index,
-                        selected: index == controller.currentIndex,
-                        isPlaying: controller.isPlaying,
-                        onTap: controller.isBusy
-                            ? null
-                            : () => unawaited(controller.jumpTo(index)),
-                      );
-                    },
-                  ),
-
-                  const SliverToBoxAdapter(child: SizedBox(height: 24)),
-                ],
-              );
-            },
+                    SliverPadding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: SoundifySpacing.md,
+                      ),
+                      sliver: SliverToBoxAdapter(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const Divider(),
+                            const SizedBox(height: SoundifySpacing.md),
+                            SoundifySectionHeader(
+                              title: 'صف پخش',
+                              subtitle: '$current از $total',
+                            ),
+                            const SizedBox(height: SoundifySpacing.xs),
+                          ],
+                        ),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(
+                        SoundifySpacing.md,
+                        0,
+                        SoundifySpacing.md,
+                        SoundifySpacing.lg,
+                      ),
+                      sliver: SliverList.builder(
+                        itemCount: controller.queue.length,
+                        itemBuilder: (context, index) {
+                          return SoundifyTrackTile(
+                            key: ValueKey('queue-item-$index'),
+                            track: controller.queue[index],
+                            selected: index == controller.currentIndex,
+                            isPlaying: controller.isPlaying,
+                            onTap: controller.isBusy
+                                ? null
+                                : () => unawaited(controller.jumpTo(index)),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -111,115 +120,85 @@ class NowPlayingScreen extends ConsumerWidget {
   }
 }
 
-class _TrackHeader extends StatelessWidget {
-  const _TrackHeader({required this.track});
+class _PlayerComposition extends StatelessWidget {
+  const _PlayerComposition({required this.track, required this.controller});
 
   final Track track;
+  final PlaybackController controller;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Column(
-      children: [
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final size = SoundifyLayout.artworkSize(
-              availableWidth: constraints.maxWidth,
-              maximum: SoundifySizing.playerArtworkMax,
-              viewportHeight: MediaQuery.sizeOf(context).height,
-            );
-
-            return TrackArtwork(track: track, size: size);
-          },
-        ),
-
-        const SizedBox(height: 24),
-
-        Text(
-          track.title ?? 'بدون عنوان',
-          key: const ValueKey('now-playing-title'),
-          textAlign: TextAlign.center,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.bold,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final viewport = MediaQuery.sizeOf(context);
+        final wide =
+            constraints.maxWidth >= 560 && viewport.width > viewport.height;
+        final padding =
+            constraints.maxWidth >= SoundifySizing.wideLayoutBreakpoint
+            ? SoundifySpacing.lg
+            : SoundifySpacing.md;
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+            padding,
+            SoundifySpacing.lg,
+            padding,
+            SoundifySpacing.md,
           ),
-        ),
-
-        const SizedBox(height: 8),
-
-        Text(
-          track.artist ?? 'هنرمند نامشخص',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.titleMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+          child: Flex(
+            key: const ValueKey('now-playing-composition'),
+            direction: wide ? Axis.horizontal : Axis.vertical,
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Flexible(
+                flex: wide ? 1 : 0,
+                child: NowPlayingArtwork(track: track),
+              ),
+              SizedBox(
+                width: wide ? SoundifySpacing.lg : 0,
+                height: wide ? 0 : SoundifySpacing.lg,
+              ),
+              Flexible(
+                flex: wide ? 1 : 0,
+                child: _PlayerPanel(track: track, controller: controller),
+              ),
+            ],
           ),
-        ),
-
-        if (track.album != null && track.album!.trim().isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(
-              track.album!,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium,
-            ),
-          ),
-      ],
+        );
+      },
     );
   }
 }
 
-class _QueueTrackTile extends StatelessWidget {
-  const _QueueTrackTile({
-    required this.track,
-    required this.index,
-    required this.selected,
-    required this.isPlaying,
-    required this.onTap,
-  });
+class _PlayerPanel extends StatelessWidget {
+  const _PlayerPanel({required this.track, required this.controller});
 
   final Track track;
-  final int index;
-  final bool selected;
-  final bool isPlaying;
-  final VoidCallback? onTap;
+  final PlaybackController controller;
 
   @override
   Widget build(BuildContext context) {
-    return SoundifyTrackTile(
-      key: ValueKey('queue-item-$index'),
-      track: track,
-      selected: selected,
-      isPlaying: isPlaying,
-      horizontalPadding: 20,
-      onTap: onTap,
-    );
-  }
-}
-
-class _EmptyPlayer extends StatelessWidget {
-  const _EmptyPlayer();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Center(
-      child: Padding(
-        padding: EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.music_note_outlined, size: 72),
-            SizedBox(height: 24),
-            Text('هیچ آهنگی در حال پخش نیست', textAlign: TextAlign.center),
-            SizedBox(height: 8),
-            Text(
-              'برای شروع، یک آهنگ یا پلی‌لیست انتخاب کنید.',
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
+    return LayoutBuilder(
+      builder: (context, constraints) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          NowPlayingMetadata(track: track),
+          const SizedBox(height: SoundifySpacing.md),
+          PlaybackEqualizer(
+            key: ValueKey(controller.currentTrackId),
+            active:
+                controller.isPlaying &&
+                !controller.isBusy &&
+                !controller.isBuffering &&
+                !controller.isCompleted,
+          ),
+          const SizedBox(height: SoundifySpacing.xs),
+          PlaybackControls(
+            controller: controller,
+            large: constraints.maxWidth >= 280,
+          ),
+        ],
       ),
     );
   }

@@ -47,7 +47,8 @@ class _CategoryTracksScreenState extends ConsumerState<CategoryTracksScreen> {
 
   Future<void> _refresh() async {
     try {
-      await ref.refresh(categoryTracksProvider(_request).future);
+      final future = ref.refresh(categoryTracksProvider(_request).future);
+      await future;
     } catch (_) {
       // Errors are displayed by AsyncValue.when.
     }

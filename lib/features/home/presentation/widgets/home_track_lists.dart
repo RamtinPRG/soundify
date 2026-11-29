@@ -202,7 +202,11 @@ class _HomeFeaturedTrackListState extends State<HomeFeaturedTrackList> {
 }
 
 class HomeRecentTrackList extends StatelessWidget {
-  const HomeRecentTrackList({required this.page, required this.onTrackTap});
+  const HomeRecentTrackList({
+    super.key,
+    required this.page,
+    required this.onTrackTap,
+  });
 
   final PaginatedTracks page;
   final ValueChanged<Track> onTrackTap;
