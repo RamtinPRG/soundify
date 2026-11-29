@@ -1,12 +1,16 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:soundify/core/design_system/spacing.dart';
+import 'package:soundify/core/design_system/text_formatters.dart';
+import 'package:soundify/core/widgets/soundify_app_bar.dart';
+import 'package:soundify/core/widgets/soundify_auth_header.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../data/auth_repository.dart';
+import 'widgets/auth_code_field.dart';
 
 class OtpVerificationScreen extends ConsumerStatefulWidget {
   const OtpVerificationScreen({
@@ -31,13 +35,15 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
   int _secondsRemaining = 0;
 
   bool _loading = false;
+  late bool _codeSent;
   String? _error;
 
   @override
   void initState() {
     super.initState();
 
-    if (widget.initialCodeSent) {
+    _codeSent = widget.initialCodeSent;
+    if (_codeSent) {
       _startCountdown(60);
     }
   }
@@ -67,10 +73,12 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
   }
 
   Future<void> _verify() async {
+    if (_loading) return;
     if (!(_formKey.currentState?.validate() ?? false)) {
       return;
     }
 
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       _loading = true;
       _error = null;
@@ -125,6 +133,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
       if (!mounted) return;
 
       setState(() {
+        _codeSent = true;
         _startCountdown(seconds);
       });
 
@@ -164,7 +173,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('تأیید ایمیل')),
+      appBar: SoundifyAppBar(context: context, title: 'تأیید ایمیل'),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -176,51 +185,29 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Icon(Icons.mark_email_read_outlined, size: 72),
-
-                  const SizedBox(height: 24),
-
-                  Text(
-                    'تأیید حساب کاربری',
-                    style: Theme.of(context).textTheme.headlineMedium,
-                    textAlign: TextAlign.center,
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  Text(
-                    widget.initialCodeSent
+                  SoundifyAuthHeader(
+                    title: 'تأیید حساب کاربری',
+                    icon: Icons.mark_email_read_outlined,
+                    description: _codeSent
                         ? 'کد ۶ رقمی ارسال‌شده به ایمیل خود را وارد کنید.'
                         : 'برای دریافت کد تأیید ایمیل، دکمه ارسال کد را بزنید.',
-                    textAlign: TextAlign.center,
                   ),
 
                   const SizedBox(height: 8),
 
-                  SelectableText(widget.email, textAlign: TextAlign.center),
+                  SelectableText(
+                    widget.email,
+                    textDirection: TextDirection.ltr,
+                    textAlign: TextAlign.center,
+                  ),
 
-                  const SizedBox(height: 32),
+                  const SizedBox(height: SoundifySpacing.xl),
 
-                  TextFormField(
+                  AuthCodeField(
                     controller: _codeController,
                     enabled: !_loading,
-                    keyboardType: TextInputType.number,
-                    textAlign: TextAlign.center,
-                    maxLength: 6,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: const InputDecoration(
-                      labelText: 'کد تأیید',
-                      hintText: '123456',
-                      border: OutlineInputBorder(),
-                      counterText: '',
-                    ),
-                    validator: (value) {
-                      if (value == null ||
-                          !RegExp(r'^\d{6}$').hasMatch(value.trim())) {
-                        return 'کد باید ۶ رقم باشد';
-                      }
-                      return null;
-                    },
+                    label: 'کد تأیید',
+                    onSubmit: _verify,
                   ),
 
                   if (_error != null) ...[
@@ -256,8 +243,8 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
 
                     child: Text(
                       _secondsRemaining > 0
-                          ? 'ارسال مجدد تا $_secondsRemaining ثانیه'
-                          : widget.initialCodeSent
+                          ? 'ارسال مجدد تا ${toPersianDigits(_secondsRemaining.toString())} ثانیه'
+                          : _codeSent
                           ? 'ارسال مجدد کد'
                           : 'دریافت کد تأیید',
                     ),
