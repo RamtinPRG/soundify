@@ -3,30 +3,87 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/design_system/motion.dart';
 import '../../../core/design_system/sizing.dart';
 import '../../../core/design_system/spacing.dart';
-import '../../../core/design_system/text_formatters.dart';
 import '../../../core/widgets/soundify_app_bar.dart';
 import '../../../core/widgets/soundify_content_width.dart';
-import '../../../core/widgets/soundify_section_header.dart';
 import '../../../core/widgets/soundify_state_view.dart';
 import '../../tracks/data/models/track.dart';
-import '../../tracks/presentation/widgets/soundify_track_tile.dart';
 import '../data/playback_controller.dart';
 import 'widgets/artwork_backdrop.dart';
 import 'widgets/now_playing_header.dart';
 import 'widgets/playback_controls.dart';
 import 'widgets/playback_equalizer.dart';
+import 'widgets/playback_queue.dart';
 
-class NowPlayingScreen extends ConsumerWidget {
+class NowPlayingScreen extends ConsumerStatefulWidget {
   const NowPlayingScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<NowPlayingScreen> createState() => _NowPlayingScreenState();
+}
+
+class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
+  final _scrollController = ScrollController();
+  final _queueHeaderKey = GlobalKey();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _showQueue() {
+    final header = _queueHeaderKey.currentContext;
+    if (header == null) return;
+    unawaited(
+      Scrollable.ensureVisible(
+        header,
+        duration: SoundifyMotion.durationOf(context, SoundifyMotion.emphasized),
+        curve: SoundifyMotion.curve,
+      ),
+    );
+  }
+
+  void _showPlayer() {
+    if (!_scrollController.hasClients) return;
+    final duration = SoundifyMotion.durationOf(
+      context,
+      SoundifyMotion.emphasized,
+    );
+    if (duration == Duration.zero) {
+      _scrollController.jumpTo(0);
+    } else {
+      unawaited(
+        _scrollController.animateTo(
+          0,
+          duration: duration,
+          curve: SoundifyMotion.curve,
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final controller = ref.watch(playbackControllerProvider);
 
     return Scaffold(
-      appBar: SoundifyAppBar(context: context, title: 'در حال پخش'),
+      appBar: SoundifyAppBar(
+        context: context,
+        title: 'در حال پخش',
+        actions: [
+          ListenableBuilder(
+            listenable: controller,
+            builder: (context, child) => IconButton(
+              tooltip: 'رفتن به صف پخش',
+              onPressed: controller.currentTrack == null ? null : _showQueue,
+              icon: const Icon(Icons.queue_music_rounded),
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Stack(
           fit: StackFit.expand,
@@ -56,14 +113,9 @@ class NowPlayingScreen extends ConsumerWidget {
                       ),
                     );
                   }
-                  final current = toPersianDigits(
-                    ((controller.currentIndex ?? 0) + 1).toString(),
-                  );
-                  final total = toPersianDigits(
-                    controller.queue.length.toString(),
-                  );
                   return CustomScrollView(
                     key: const PageStorageKey('now-playing-scroll'),
+                    controller: _scrollController,
                     slivers: [
                       SliverToBoxAdapter(
                         child: _PlayerComposition(
@@ -71,46 +123,10 @@ class NowPlayingScreen extends ConsumerWidget {
                           controller: controller,
                         ),
                       ),
-                      SliverPadding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: SoundifySpacing.md,
-                        ),
-                        sliver: SliverToBoxAdapter(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              const Divider(),
-                              const SizedBox(height: SoundifySpacing.md),
-                              SoundifySectionHeader(
-                                title: 'صف پخش',
-                                subtitle: '$current از $total',
-                              ),
-                              const SizedBox(height: SoundifySpacing.xs),
-                            ],
-                          ),
-                        ),
-                      ),
-                      SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(
-                          SoundifySpacing.md,
-                          0,
-                          SoundifySpacing.md,
-                          SoundifySpacing.lg,
-                        ),
-                        sliver: SliverList.builder(
-                          itemCount: controller.queue.length,
-                          itemBuilder: (context, index) {
-                            return SoundifyTrackTile(
-                              key: ValueKey('queue-item-$index'),
-                              track: controller.queue[index],
-                              selected: index == controller.currentIndex,
-                              isPlaying: controller.isPlaying,
-                              onTap: controller.isBusy
-                                  ? null
-                                  : () => unawaited(controller.jumpTo(index)),
-                            );
-                          },
-                        ),
+                      PlaybackQueue(
+                        controller: controller,
+                        headerKey: _queueHeaderKey,
+                        onShowPlayer: _showPlayer,
                       ),
                     ],
                   );
